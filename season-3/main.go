@@ -24,6 +24,9 @@ func (m Menu) Names() []string {
 	return slices.Sorted(maps.Keys(m))
 }
 
+// Index is another name for a map from names to any V.
+type Index[V any] = map[string]V
+
 func main() {
 	menu := Menu{
 		"soup":  {Name: "soup", Price: 450},
@@ -33,4 +36,8 @@ func main() {
 	fmt.Printf("%T\n", menu)
 	fmt.Printf("%T\n", specials)
 	fmt.Println(menu.Names())
+
+	stock := Index[int]{"soup": 12, "pasta": 3}
+	fmt.Printf("%T\n", stock)
+	fmt.Printf("%T\n", Index[Dish]{})
 }
