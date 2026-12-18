@@ -88,8 +88,13 @@ func (Receipt) Print(v any) string { return fmt.Sprint("receipt: ", v) }
 
 var _ Printer = Receipt{}
 
-// 9. Zip pairs up any number of lists.
-func Zip[Lists ...any](lists Lists) {
+// 9. Zip pairs up two lists.
+func Zip[A, B any](as []A, bs []B) []Pair[A, B] {
+	var out []Pair[A, B]
+	for i := range min(len(as), len(bs)) {
+		out = append(out, Pair[A, B]{as[i], bs[i]})
+	}
+	return out
 }
 
 func main() {
