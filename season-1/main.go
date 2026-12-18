@@ -7,7 +7,7 @@ type Order struct {
 	Dishes []string
 }
 
-func Last[T any](xs []T) T {
+func Last[Elem any](xs []Elem) Elem {
 	return xs[len(xs)-1]
 }
 
