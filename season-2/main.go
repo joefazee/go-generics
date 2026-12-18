@@ -48,6 +48,11 @@ func LoadAll[T any, PT interface {
 	return out, nil
 }
 
+// Ticket follows one order through the kitchen.
+type Ticket[P *Order] struct {
+	order P
+}
+
 func main() {
 	var o Order
 	err := o.Load([]byte("4:jollof,suya"))
