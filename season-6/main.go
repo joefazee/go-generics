@@ -96,5 +96,11 @@ func main() {
 		fmt.Println(err)
 	}
 
-	fmt.Println(PriceOf(soup), PriceOf(zobo), PriceOf(lunch))
+	bill := []Priced{soup, zobo, lunch}
+	var total Cents
+	for _, item := range bill {
+		fmt.Println(item.Price())
+		total += item.Price()
+	}
+	fmt.Println("bill:", total)
 }
