@@ -32,6 +32,15 @@ func (s *Stack[_]) Len() int {
 	return len(s.items)
 }
 
+// Sum adds up a stack of ints.
+func (s *Stack[int]) Sum() int {
+	total := 0
+	for _, v := range s.items {
+		total += v
+	}
+	return total
+}
+
 func main() {
 	var pass Stack[Order]
 	pass.Push(Order{Table: 4, Dish: "soup"})
@@ -39,4 +48,9 @@ func main() {
 
 	next, ok := pass.Pop()
 	fmt.Println(next, ok, pass.Len())
+
+	tips := Stack[int]{}
+	tips.Push(5)
+	tips.Push(10)
+	fmt.Println(tips.Sum())
 }
