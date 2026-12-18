@@ -5,9 +5,19 @@ import "fmt"
 // Cents is money, counted in cents.
 type Cents int64
 
+// Integer is any type built on a signed integer.
+type Integer interface {
+	~int | ~int8 | ~int16 | ~int32 | ~int64
+}
+
+// Float is any type built on a float.
+type Float interface {
+	~float32 | ~float64
+}
+
 // Number is any type built on an integer or a float.
 type Number interface {
-	~int | ~int8 | ~int16 | ~int32 | ~int64 | ~float32 | ~float64
+	Integer | Float
 }
 
 // Sum adds up every value in xs.
@@ -31,7 +41,7 @@ func Largest[T Number](xs []T) T {
 }
 
 // Leftover is what remains when n is shared out evenly between k.
-func Leftover[T Number](n, k T) T {
+func Leftover[T Integer](n, k T) T {
 	return n % k
 }
 
