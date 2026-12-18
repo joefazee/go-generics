@@ -59,26 +59,6 @@ type Combo struct {
 	Discount Cents
 }
 
-// PriceOf works out what one item costs.
-func PriceOf[T Dish | Drink | Combo](item T) Cents {
-	switch v := any(item).(type) {
-	case Dish:
-		return v.Base
-	case Drink:
-		if v.Refill {
-			return v.Base + 100
-		}
-		return v.Base
-	case Combo:
-		var total Cents
-		for _, d := range v.Dishes {
-			total += d.Base
-		}
-		return total - v.Discount
-	}
-	panic("unreachable")
-}
-
 func main() {
 	soup := Dish{"Pepper soup", 1500}
 	rice := Dish{"Jollof rice", 1200}
