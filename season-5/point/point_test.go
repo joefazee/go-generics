@@ -3,6 +3,7 @@ package point_test
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"kitchen/point"
@@ -106,5 +107,31 @@ func TestFilterFoldsLeft(t *testing.T) {
 	price, _ = swapped.Fold()
 	if got := price(4, 2150); got != 1865 {
 		t.Fatalf("service, then happy hour: %d, want 1865", got)
+	}
+}
+
+func TestAroundFirstIsOutermost(t *testing.T) {
+	type take func(table int) error
+	var trail []string
+	layer := func(name string) func(take) take {
+		return func(next take) take {
+			return func(table int) error {
+				trail = append(trail, name+" in")
+				err := next(table)
+				trail = append(trail, name+" out")
+				return err
+			}
+		}
+	}
+
+	taking := point.Around[func(take) take](point.NewSet(), "orders.take")
+	taking.Add("timing", layer("timing"))
+	taking.Add("logging", layer("logging"))
+	wrap, _ := taking.Fold()
+	wrap(func(table int) error { trail = append(trail, "kitchen"); return nil })(4)
+
+	want := "timing in, logging in, kitchen, logging out, timing out"
+	if got := strings.Join(trail, ", "); got != want {
+		t.Fatalf("got  %s\nwant %s", got, want)
 	}
 }
