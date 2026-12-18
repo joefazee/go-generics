@@ -18,7 +18,7 @@ type OrderPlaced func(context.Context, Order) error
 type TableSeated func(context.Context, Table) error
 
 // Safely turns a panic in f into an error.
-func Safely[F any](f F) F {
+func Safely[F ~func(context.Context, Order) error](f F) F {
 	return func(ctx context.Context, o Order) (err error) {
 		defer func() {
 			if r := recover(); r != nil {
