@@ -2,8 +2,8 @@ package main
 
 import "fmt"
 
-func Sum(xs []any) any {
-	var total any
+func Sum[T int | float64](xs []T) T {
+	var total T
 	for _, x := range xs {
 		total += x
 	}
