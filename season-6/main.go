@@ -1,0 +1,97 @@
+package main
+
+import "fmt"
+
+// Cents is money, counted in cents.
+type Cents int64
+
+// 1. Label says what kind of value is on a ticket.
+func Label[T any](v T) string {
+	switch v.(type) {
+	case Cents:
+		return "a price"
+	case string:
+		return "a dish name"
+	}
+	return "something else"
+}
+
+// 2. A Dish and a Drink both have a Name.
+type Dish struct {
+	Name  string
+	Price Cents
+}
+
+type Drink struct {
+	Name  string
+	Price Cents
+}
+
+func NameOf[T Dish | Drink](item T) string { return item.Name }
+
+// 3. Amount is any number built on int64 or float64.
+type Amount interface{ ~int64 | ~float64 }
+
+func Biggest(xs []Amount) Amount {
+	best := xs[0]
+	for _, x := range xs {
+		if x > best {
+			best = x
+		}
+	}
+	return best
+}
+
+// 4. WithTip adds a 15 percent tip.
+func WithTip[T Amount](bill T) T {
+	const percent T = 15
+	return bill + bill*percent/100
+}
+
+// 5. Pair holds a key and a value.
+type Pair[K, V any] struct {
+	Key K
+	Val V
+}
+
+var special = Pair{"soup", Cents(450)}
+
+// 6. Stack is a pile of anything.
+type Stack[T any] struct{ items []T }
+
+func (s *Stack[T]) Push(v T) { s.items = append(s.items, v) }
+
+func (s *Stack[int]) Sum() int {
+	total := 0
+	for _, v := range s.items {
+		total += v
+	}
+	return total
+}
+
+// 7. A Kitchen prepares orders.
+type Kitchen interface {
+	Prepare[T any](order T) T
+}
+
+// 8. A Printer prints any value.
+type Printer interface{ Print(v any) string }
+
+type Receipt struct{}
+
+func (Receipt) Print[T any](v T) string { return fmt.Sprint("receipt: ", v) }
+
+var _ Printer = Receipt{}
+
+// 9. Zip pairs up any number of lists.
+func Zip[Lists ...any](lists Lists) {
+}
+
+func main() {
+	fmt.Println(Label(Cents(450)), "/", Label("soup"))
+	fmt.Println(NameOf(Dish{Name: "Jollof", Price: 1200}))
+	fmt.Println(Biggest([]Cents{450, 1200, 800}))
+	fmt.Println(WithTip(Cents(1000)), WithTip(10.0))
+	fmt.Println(special.Key, special.Val)
+	fmt.Println(Receipt{}.Print(special))
+}
