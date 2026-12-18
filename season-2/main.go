@@ -3,12 +3,17 @@ package main
 import "fmt"
 
 // Sum adds up every value in xs.
-func Sum[T int | float64 | string | bool](xs []T) T {
+func Sum[T int | float64](xs []T) T {
 	var total T
 	for _, x := range xs {
 		total += x
 	}
 	return total
+}
+
+// Average divides the sum by how many values there are.
+func Average[T int | float64](xs []T) T {
+	return Sum(xs) / T(len(xs))
 }
 
 func main() {
@@ -18,6 +23,5 @@ func main() {
 	tips := []float64{2.5, 4.25}
 	fmt.Println(Sum(tips))
 
-	words := []string{"jollof ", "and ", "plantain"}
-	fmt.Println(Sum(words))
+	fmt.Println(Average(plates), Average(tips))
 }
