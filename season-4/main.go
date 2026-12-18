@@ -48,7 +48,6 @@ func main() {
 	settings := Settings{}
 	Put(settings, ServiceCharge, 250)
 	Put(settings, KitchenOpen, true)
-	Put(settings, KitchenOpen, "yes")
 
 	charge, _ := Get(settings, ServiceCharge)
 	open, _ := Get(settings, KitchenOpen)
