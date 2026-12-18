@@ -58,3 +58,8 @@ func declare[F any](in *Set, name, kind string, opts []Option) *Point[F] {
 	in.points = append(in.points, p)
 	return p
 }
+
+// Provide: named values that someone picks by name.
+func Provide[T any](in *Set, name string, opts ...Option) *Point[T] {
+	return declare(in, name, "provide", opts)
+}
