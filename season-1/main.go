@@ -7,9 +7,9 @@ type Order struct {
 	Dishes []string
 }
 
-func First[T any](xs []T) (T, bool) {
+func First[T any](xs []T) (v T, ok bool) {
 	if len(xs) == 0 {
-		return *new(T), false
+		return
 	}
 	return xs[0], true
 }
