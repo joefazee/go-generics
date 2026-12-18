@@ -1,6 +1,10 @@
 package main
 
-import "fmt"
+import (
+	"cmp"
+	"fmt"
+	"slices"
+)
 
 type Cents int64
 
@@ -19,4 +23,8 @@ func main() {
 
 	var label func(Dish) string = Ticket
 	fmt.Println(label(pie))
+
+	prices := []Cents{1450, 650, 700}
+	slices.SortFunc(prices, cmp.Compare)
+	fmt.Println(prices)
 }
