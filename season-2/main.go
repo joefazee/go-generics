@@ -6,7 +6,9 @@ import "fmt"
 type Cents int64
 
 // Sum adds up every value in xs.
-func Sum[T ~int | ~int8 | ~int16 | ~int32 | ~int64 | ~float32 | ~float64](xs []T) T {
+func Sum[T interface {
+	~int | ~int8 | ~int16 | ~int32 | ~int64 | ~float32 | ~float64
+}](xs []T) T {
 	var total T
 	for _, x := range xs {
 		total += x
