@@ -13,7 +13,21 @@ type Dish struct {
 
 func (d Dish) Price() Cents { return d.price }
 
+// Priced is anything with a price.
+type Priced interface {
+	Price() Cents
+}
+
+// Total adds up the price of every item.
+func Total(items []Priced) Cents {
+	var sum Cents
+	for _, item := range items {
+		sum += item.Price()
+	}
+	return sum
+}
+
 func main() {
 	dishes := []Dish{{"jollof", 1200}, {"suya", 800}}
-	fmt.Println(dishes)
+	fmt.Println(Total(dishes))
 }
