@@ -75,8 +75,8 @@ func SumStack[T Amount](s *Stack[T]) T {
 }
 
 // 7. A Kitchen prepares orders.
-type Kitchen interface {
-	Prepare[T any](order T) T
+type Kitchen[T any] interface {
+	Prepare(order T) T
 }
 
 // 8. A Printer prints any value.
