@@ -48,6 +48,12 @@ type OrderCheck func(context.Context, Order) error
 // PriceRule changes the price of an order.
 type PriceRule func(Order, Cents) Cents
 
+// TakeOrder sends an order to the kitchen, and Wrap wraps it.
+type (
+	TakeOrder func(context.Context, Order) error
+	Wrap      func(TakeOrder) TakeOrder
+)
+
 var (
 	points   = point.NewSet()
 	Printers = point.Provide[Printer](points, "tickets.printers", point.Doc("named ticket printers"))
@@ -55,6 +61,7 @@ var (
 	Placed   = point.Observe[OrderPlaced](points, "orders.placed", point.Doc("hears every order"))
 	Checks   = point.Guard[OrderCheck](points, "orders.check", point.Doc("may refuse an order"))
 	Prices   = point.Filter[PriceRule](points, "orders.price", point.Doc("changes the price"))
+	Taking   = point.Around[Wrap](points, "orders.take", point.Doc("wraps taking an order"))
 )
 
 // cash is how a table pays when nobody plugged in anything else.
@@ -71,6 +78,8 @@ func main() {
 	placed := must(Placed.Fold())
 	check := must(Checks.Fold())
 	price := must(Prices.Fold())
+	wrap := must(Taking.Fold())
+	take := wrap(takeOrder)
 
 	ctx := context.Background()
 	for _, order := range tonight {
@@ -78,7 +87,7 @@ func main() {
 			fmt.Println(err)
 			continue
 		}
-		if err := takeOrder(ctx, order); err != nil {
+		if err := take(ctx, order); err != nil {
 			fmt.Println(err)
 			continue
 		}
@@ -96,15 +105,11 @@ func main() {
 	}
 }
 
-// takeOrder sends an order to the kitchen, and logging and timing moved in too.
+// takeOrder sends an order to the kitchen, and nothing else.
 func takeOrder(ctx context.Context, o Order) error {
-	start := time.Now()
-	fmt.Println("log: taking table", o.Table)
 	ticket, _ := Printers.Pick("kitchen")
 	time.Sleep(20 * time.Millisecond) // the kitchen printer is slow
 	fmt.Println(ticket(o))
-	fmt.Println("log: took table", o.Table)
-	fmt.Printf("timing: table %d took %v\n", o.Table, time.Since(start).Round(10*time.Millisecond))
 	return nil
 }
 

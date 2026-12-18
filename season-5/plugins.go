@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 )
 
 // Code from other teams plugs into our points here. main.go never changes for it.
@@ -53,5 +54,21 @@ func init() {
 		next := total + total/10
 		fmt.Printf("service: %v -> %v\n", total, next)
 		return next
+	})
+	Taking.Add("timing", func(next TakeOrder) TakeOrder {
+		return func(ctx context.Context, o Order) error {
+			start := time.Now()
+			err := next(ctx, o)
+			fmt.Printf("timing: table %d took %v\n", o.Table, time.Since(start).Round(10*time.Millisecond))
+			return err
+		}
+	})
+	Taking.Add("logging", func(next TakeOrder) TakeOrder {
+		return func(ctx context.Context, o Order) error {
+			fmt.Println("log: taking table", o.Table)
+			err := next(ctx, o)
+			fmt.Println("log: took table", o.Table)
+			return err
+		}
 	})
 }
