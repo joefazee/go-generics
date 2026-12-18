@@ -18,7 +18,19 @@ func Sum[T ~int64](xs []T) T {
 	return total
 }
 
+// Money is any type built on int64 that knows how to print itself.
+type Money interface {
+	~int64
+	String() string
+}
+
+// Receipt adds up the items and writes the total line.
+func Receipt[T Money](items []T) string {
+	total := Sum(items)
+	return "Total: " + total.String()
+}
+
 func main() {
 	prices := []Cents{1200, 450}
-	fmt.Println(Sum(prices))
+	fmt.Println(Receipt(prices))
 }
