@@ -16,7 +16,4 @@ func init() {
 	Payment.Add("card", func(total Cents) string {
 		return fmt.Sprintf("charge %v to the card on file", total)
 	})
-	Payment.Add("wallet", func(total Cents) string {
-		return fmt.Sprintf("charge %v to the phone wallet", total)
-	})
 }
