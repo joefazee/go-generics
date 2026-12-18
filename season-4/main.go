@@ -18,14 +18,14 @@ type OrderPlaced func(context.Context, Order) error
 type TableSeated func(context.Context, Table) error
 
 // Safely turns a panic in f into an error.
-func Safely[F ~func(context.Context, Order) error](f F) F {
-	return func(ctx context.Context, o Order) (err error) {
+func Safely[F ~func(context.Context, E) error, E any](f F) F {
+	return func(ctx context.Context, event E) (err error) {
 		defer func() {
 			if r := recover(); r != nil {
 				err = fmt.Errorf("observer panicked: %v", r)
 			}
 		}()
-		return f(ctx, o)
+		return f(ctx, event)
 	}
 }
 
@@ -37,4 +37,10 @@ func main() {
 	}
 	placed = Safely(placed)
 	fmt.Println("placed:", placed(ctx, Order{Table: 4}))
+
+	var seated TableSeated = func(ctx context.Context, t Table) error {
+		panic("no chairs")
+	}
+	seated = Safely(seated)
+	fmt.Printf("seated: %v (%T)\n", seated(ctx, 4), seated)
 }
