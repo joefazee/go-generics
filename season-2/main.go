@@ -33,4 +33,7 @@ func Receipt[T Money](items []T) string {
 func main() {
 	prices := []Cents{1200, 450}
 	fmt.Println(Receipt(prices))
+
+	bills := []int64{1200, 450}
+	fmt.Println(Receipt(bills))
 }
