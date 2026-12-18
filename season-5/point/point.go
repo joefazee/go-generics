@@ -40,3 +40,11 @@ func NewSet() *Set {
 func (s *Set) All() iter.Seq[Declared] {
 	return slices.Values(s.points)
 }
+
+// Option adjusts a declaration.
+type Option func(*Info)
+
+// Doc describes a point for the people who plug into it.
+func Doc(text string) Option {
+	return func(i *Info) { i.Doc = text }
+}
