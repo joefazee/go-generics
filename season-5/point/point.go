@@ -2,6 +2,7 @@
 package point
 
 import (
+	"fmt"
 	"iter"
 	"slices"
 )
@@ -15,6 +16,7 @@ type Info struct {
 type Point[F any] struct {
 	info Info
 	in   *Set
+	fold func(Named[F]) (F, error)
 }
 
 // Info describes the point.
@@ -50,6 +52,15 @@ func (p *Point[F]) Pick(who string) (F, bool) {
 	}
 	var zero F
 	return zero, false
+}
+
+// Fold turns every callback into the one function a call site uses.
+func (p *Point[F]) Fold() (F, error) {
+	if p.fold == nil {
+		var zero F
+		return zero, fmt.Errorf("%s: pick a %s point by name", p.info.Name, p.info.Kind)
+	}
+	return p.fold(p.All())
 }
 
 // Declared is a point with its type erased.
