@@ -7,9 +7,9 @@ type Order struct {
 	Dish  string
 }
 
-// Notifier tells someone about an order.
+// Notifier tells someone about anything.
 type Notifier interface {
-	Notify(Order) error
+	Notify[T any](T) error
 }
 
 // Pager sends a short message to the staff.
