@@ -38,7 +38,7 @@ func Decode[T any](data []byte) (T, error) {
 	return v, err
 }
 
-func Cast[From, To any](v From) (To, bool) {
+func Cast[To, From any](v From) (To, bool) {
 	t, ok := any(v).(To)
 	return t, ok
 }
@@ -65,4 +65,7 @@ func main() {
 	settings := map[string]any{"tables": 12, "name": "Luigi's"}
 	tables, ok := Cast[int](settings["tables"])
 	fmt.Println(tables, ok)
+
+	bad, ok := Cast[int](settings["name"])
+	fmt.Println(bad, ok)
 }
