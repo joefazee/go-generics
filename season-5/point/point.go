@@ -27,6 +27,31 @@ func (p *Point[F]) Add(who string, fn F) {
 	p.in.added[p] = append(p.in.added[p], entry{who, fn})
 }
 
+// Named yields who added a callback, and the callback.
+type Named[F any] = iter.Seq2[string, F]
+
+// All yields every callback added to the point, in the order they were added.
+func (p *Point[F]) All() Named[F] {
+	return func(yield func(string, F) bool) {
+		for _, e := range p.in.added[p] {
+			if !yield(e.who, e.fn.(F)) {
+				return
+			}
+		}
+	}
+}
+
+// Pick finds the callback that who added.
+func (p *Point[F]) Pick(who string) (F, bool) {
+	for name, fn := range p.All() {
+		if name == who {
+			return fn, true
+		}
+	}
+	var zero F
+	return zero, false
+}
+
 // Declared is a point with its type erased.
 type Declared interface {
 	Info() Info
