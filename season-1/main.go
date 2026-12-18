@@ -9,7 +9,8 @@ type Order struct {
 
 func First[T any](xs []T) (T, bool) {
 	if len(xs) == 0 {
-		return nil, false
+		var zero T
+		return zero, false
 	}
 	return xs[0], true
 }
