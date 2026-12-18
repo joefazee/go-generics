@@ -65,3 +65,25 @@ func TestObserveEveryoneHears(t *testing.T) {
 		t.Fatalf("err = %v, want the loyalty failure", err)
 	}
 }
+
+func TestGuardFirstRefusalWins(t *testing.T) {
+	checks := point.Guard[func(context.Context, int) error](point.NewSet(), "orders.check")
+	var asked []string
+	checks.Add("tables", func(ctx context.Context, table int) error {
+		asked = append(asked, "tables")
+		return errors.New("not seated")
+	})
+	checks.Add("kitchen", func(ctx context.Context, table int) error {
+		asked = append(asked, "kitchen")
+		return errors.New("closed")
+	})
+
+	check, _ := checks.Fold()
+	err := check(context.Background(), 9)
+	if err == nil || err.Error() != "tables refused: not seated" {
+		t.Fatalf("err = %v, want the tables refusal", err)
+	}
+	if len(asked) != 1 {
+		t.Fatalf("asked %v, want only tables", asked)
+	}
+}
