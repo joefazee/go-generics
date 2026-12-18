@@ -1,1 +1,13 @@
 package main
+
+import "fmt"
+
+// Code from other teams plugs into our points here. main.go never changes for it.
+func init() {
+	Printers.Add("kitchen", func(o Order) string {
+		return fmt.Sprintf("KITCHEN  table %d: %d dishes", o.Table, len(o.Dishes))
+	})
+	Printers.Add("receipt", func(o Order) string {
+		return fmt.Sprintf("RECEIPT  table %d: %v", o.Table, o.Total())
+	})
+}

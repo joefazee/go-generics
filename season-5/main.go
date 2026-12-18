@@ -1,6 +1,10 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+
+	"kitchen/point"
+)
 
 type Cents int64
 
@@ -26,21 +30,28 @@ func (o Order) Total() Cents {
 	return total
 }
 
+// Printer turns an order into a ticket.
+type Printer func(Order) string
+
+var (
+	points   = point.NewSet()
+	Printers = point.Provide[Printer](points, "tickets.printers", point.Doc("named ticket printers"))
+)
+
 func main() {
 	order := Order{Table: 4, Dishes: []Dish{{"Jollof rice", 1250}, {"Suya", 900}}}
 	for _, name := range []string{"kitchen", "receipt", "bar"} {
-		fmt.Println(printTicket(name, order))
+		ticket, ok := Printers.Pick(name)
+		if !ok {
+			fmt.Println("no printer called", name)
+			continue
+		}
+		fmt.Println(ticket(order))
 	}
-}
 
-// printTicket grows a case every time someone needs a new printer.
-func printTicket(name string, o Order) string {
-	switch name {
-	case "kitchen":
-		return fmt.Sprintf("KITCHEN  table %d: %d dishes", o.Table, len(o.Dishes))
-	case "receipt":
-		return fmt.Sprintf("RECEIPT  table %d: %v", o.Table, o.Total())
-	default:
-		return "no printer called " + name
+	fmt.Println()
+	for p := range points.All() {
+		i := p.Info()
+		fmt.Printf("%-18s %-8s %s\n", i.Name, i.Kind, i.Doc)
 	}
 }
