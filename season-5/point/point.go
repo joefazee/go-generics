@@ -1,6 +1,11 @@
 // Package point declares extension points: named places where other code plugs in.
 package point
 
+import (
+	"iter"
+	"slices"
+)
+
 // Info is what anyone may know about a point without knowing its type.
 type Info struct {
 	Name, Kind, Doc string
@@ -14,4 +19,24 @@ type Point[F any] struct {
 // Info describes the point.
 func (p *Point[F]) Info() Info {
 	return p.info
+}
+
+// Declared is a point with its type erased.
+type Declared interface {
+	Info() Info
+}
+
+// Set is every point we declare.
+type Set struct {
+	points []Declared
+}
+
+// NewSet makes an empty set.
+func NewSet() *Set {
+	return &Set{}
+}
+
+// All yields every declared point, in the order they were declared.
+func (s *Set) All() iter.Seq[Declared] {
+	return slices.Values(s.points)
 }
