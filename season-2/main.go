@@ -51,6 +51,6 @@ func main() {
 	fmt.Println(o, err)
 
 	rows := [][]byte{[]byte("4:jollof,suya"), []byte("7:egusi")}
-	orders, err := LoadAll[Order](rows)
+	orders, err := LoadAll[*Order](rows)
 	fmt.Println(orders, err)
 }
