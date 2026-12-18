@@ -39,6 +39,16 @@ func Declare[F any](s *Set, name string) *Point[F] {
 	return p
 }
 
+// Find gets a point back, with its type, by name.
+func Find[F any](s *Set, name string) (*Point[F], bool) {
+	for _, d := range s.points {
+		if p, ok := d.(*Point[F]); ok && p.Name() == name {
+			return p, true
+		}
+	}
+	return nil, false
+}
+
 func main() {
 	set := new(Set)
 	placed := Declare[OrderPlaced](set, "order.placed")
@@ -48,4 +58,10 @@ func main() {
 	for _, p := range set.points {
 		fmt.Println(p.Name())
 	}
+
+	found, ok := Find[OrderPlaced](set, "order.placed")
+	fmt.Println(found == placed, ok)
+
+	wrong, ok := Find[TableSeated](set, "order.placed")
+	fmt.Printf("%v %v\n", wrong, ok)
 }
