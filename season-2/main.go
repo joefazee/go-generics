@@ -13,6 +13,15 @@ type Dish struct {
 
 func (d Dish) Price() Cents { return d.price }
 
+// Drink comes in a bottle, and the bottle has a deposit.
+type Drink struct {
+	name    string
+	price   Cents
+	deposit Cents
+}
+
+func (d Drink) Price() Cents { return d.price + d.deposit }
+
 // Priced is anything with a price.
 type Priced interface {
 	Price() Cents
@@ -30,4 +39,10 @@ func Total[T Priced](items []T) Cents {
 func main() {
 	dishes := []Dish{{"jollof", 1200}, {"suya", 800}}
 	fmt.Println(Total(dishes))
+
+	drinks := []Drink{{"zobo", 500, 100}, {"chapman", 700, 100}}
+	fmt.Println(Total(drinks))
+
+	order := []Priced{dishes[0], drinks[0]}
+	fmt.Println(Total(order))
 }
