@@ -53,7 +53,7 @@ var (
 	Payment  = point.Slot[Checkout](points, "orders.payment", cash, point.Doc("how a table pays"))
 	Placed   = point.Observe[OrderPlaced](points, "orders.placed", point.Doc("hears every order"))
 	Checks   = point.Guard[OrderCheck](points, "orders.check", point.Doc("may refuse an order"))
-	Prices   = point.Provide[PriceRule](points, "orders.price", point.Doc("changes the price"))
+	Prices   = point.Filter[PriceRule](points, "orders.price", point.Doc("changes the price"))
 )
 
 // cash is how a table pays when nobody plugged in anything else.
@@ -69,6 +69,7 @@ func main() {
 	pay := must(Payment.Fold())
 	placed := must(Placed.Fold())
 	check := must(Checks.Fold())
+	price := must(Prices.Fold())
 
 	ctx := context.Background()
 	for _, order := range tonight {
@@ -79,10 +80,7 @@ func main() {
 		if err := placed(ctx, order); err != nil {
 			fmt.Println("placed:", err)
 		}
-		total := order.Total()
-		for _, rule := range Prices.All() {
-			total = rule(order, order.Total())
-		}
+		total := price(order, order.Total())
 		fmt.Println(pay(total))
 	}
 
