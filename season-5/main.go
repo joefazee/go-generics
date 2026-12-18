@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 
@@ -37,6 +38,11 @@ type Printer func(Order) string
 // Checkout charges a total and says how.
 type Checkout func(Cents) string
 
+// OrderPlaced hears that an order was placed.
+type OrderPlaced func(context.Context, Order) error
+
+var listeners []OrderPlaced
+
 var (
 	points   = point.NewSet()
 	Printers = point.Provide[Printer](points, "tickets.printers", point.Doc("named ticket printers"))
@@ -57,6 +63,14 @@ func main() {
 			continue
 		}
 		fmt.Println(ticket(order))
+	}
+
+	ctx := context.Background()
+	for _, hear := range listeners {
+		if err := hear(ctx, order); err != nil {
+			fmt.Println("placed:", err)
+			break
+		}
 	}
 
 	fmt.Println(pay(order.Total()))
