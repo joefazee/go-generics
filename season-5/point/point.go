@@ -2,6 +2,7 @@
 package point
 
 import (
+	"context"
 	"fmt"
 	"iter"
 	"slices"
@@ -127,5 +128,11 @@ func Slot[F any](in *Set, name string, fallback F, opts ...Option) *Point[F] {
 		}
 		return chosen, nil
 	}
+	return p
+}
+
+// Observe: everyone hears the event, even when one of them fails.
+func Observe[F ~func(context.Context, E) error, E any](in *Set, name string, opts ...Option) *Point[F] {
+	p := declare[F](in, name, "observe", opts)
 	return p
 }
