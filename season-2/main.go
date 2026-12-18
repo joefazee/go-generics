@@ -32,12 +32,15 @@ type Loader interface {
 	Load(row []byte) error
 }
 
-// LoadAll loads one value of type T from every row.
-func LoadAll[T Loader](rows [][]byte) ([]T, error) {
+// LoadAll loads one value of type T from every row, through a *T.
+func LoadAll[T any, PT interface {
+	*T
+	Load(row []byte) error
+}](rows [][]byte) ([]T, error) {
 	var out []T
 	for _, row := range rows {
 		var v T
-		if err := v.Load(row); err != nil {
+		if err := PT(&v).Load(row); err != nil {
 			return nil, err
 		}
 		out = append(out, v)
@@ -51,6 +54,6 @@ func main() {
 	fmt.Println(o, err)
 
 	rows := [][]byte{[]byte("4:jollof,suya"), []byte("7:egusi")}
-	orders, err := LoadAll[*Order](rows)
+	orders, err := LoadAll[Order](rows)
 	fmt.Println(orders, err)
 }
