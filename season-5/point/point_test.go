@@ -87,3 +87,24 @@ func TestGuardFirstRefusalWins(t *testing.T) {
 		t.Fatalf("asked %v, want only tables", asked)
 	}
 }
+
+func TestFilterFoldsLeft(t *testing.T) {
+	happyHour := func(table int, total int) int { return total - 500 }
+	service := func(table int, total int) int { return total + total/10 }
+
+	prices := point.Filter[func(int, int) int](point.NewSet(), "orders.price")
+	prices.Add("happy hour", happyHour)
+	prices.Add("service", service)
+	price, _ := prices.Fold()
+	if got := price(4, 2150); got != 1815 {
+		t.Fatalf("happy hour, then service: %d, want 1815", got)
+	}
+
+	swapped := point.Filter[func(int, int) int](point.NewSet(), "orders.price")
+	swapped.Add("service", service)
+	swapped.Add("happy hour", happyHour)
+	price, _ = swapped.Fold()
+	if got := price(4, 2150); got != 1865 {
+		t.Fatalf("service, then happy hour: %d, want 1865", got)
+	}
+}
