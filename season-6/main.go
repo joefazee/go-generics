@@ -104,4 +104,8 @@ func main() {
 	fmt.Println(WithTip(Cents(1000)), WithTip(10.0))
 	fmt.Println(special.Key, special.Val)
 	fmt.Println(Receipt{}.Print(special))
+
+	// 10. A function literal with its own type parameter.
+	double := func[T Amount](v T) T { return v * 2 }
+	fmt.Println(double(Cents(450)))
 }
