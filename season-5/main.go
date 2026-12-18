@@ -41,11 +41,15 @@ type Checkout func(Cents) string
 // OrderPlaced hears that an order was placed.
 type OrderPlaced func(context.Context, Order) error
 
+// OrderCheck may refuse an order with an error.
+type OrderCheck func(context.Context, Order) error
+
 var (
 	points   = point.NewSet()
 	Printers = point.Provide[Printer](points, "tickets.printers", point.Doc("named ticket printers"))
 	Payment  = point.Slot[Checkout](points, "orders.payment", cash, point.Doc("how a table pays"))
 	Placed   = point.Observe[OrderPlaced](points, "orders.placed", point.Doc("hears every order"))
+	Checks   = point.Guard[OrderCheck](points, "orders.check", point.Doc("may refuse an order"))
 )
 
 // cash is how a table pays when nobody plugged in anything else.
@@ -54,14 +58,20 @@ func cash(total Cents) string { return fmt.Sprintf("pay %v in cash at the counte
 var tonight = []Order{
 	{Table: 4, Dishes: []Dish{{"Jollof rice", 1250}, {"Suya", 900}}},
 	{Table: 9, Dishes: []Dish{{"Pepper soup", 1100}, {"Puff-puff", 500}}},
+	{Table: 7},
 }
 
 func main() {
 	pay := must(Payment.Fold())
 	placed := must(Placed.Fold())
+	check := must(Checks.Fold())
 
 	ctx := context.Background()
 	for _, order := range tonight {
+		if err := check(ctx, order); err != nil {
+			fmt.Println(err)
+			continue
+		}
 		if err := placed(ctx, order); err != nil {
 			fmt.Println("placed:", err)
 		}

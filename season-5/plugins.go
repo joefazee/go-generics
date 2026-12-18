@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 )
 
@@ -31,9 +32,15 @@ func init() {
 		fmt.Printf("stock: %d dishes taken from the shelf\n", len(o.Dishes))
 		return nil
 	})
-	Placed.Add("tables", func(ctx context.Context, o Order) error {
+	Checks.Add("tables", func(ctx context.Context, o Order) error {
 		if o.Table != 4 && o.Table != 7 {
 			return fmt.Errorf("table %d is not seated", o.Table)
+		}
+		return nil
+	})
+	Checks.Add("kitchen", func(ctx context.Context, o Order) error {
+		if len(o.Dishes) == 0 {
+			return errors.New("nothing to cook")
 		}
 		return nil
 	})
