@@ -50,6 +50,16 @@ func (t *Tree[T]) Insert(v T) *Tree[T] {
 	return t
 }
 
+// Walk visits the values from smallest to largest.
+func (t *Tree[T]) Walk(visit func(T)) {
+	if t == nil {
+		return
+	}
+	t.Left.Walk(visit)
+	visit(t.Val)
+	t.Right.Walk(visit)
+}
+
 func main() {
 	seated := Set[int]{}
 	seated.Add(4)
@@ -75,4 +85,11 @@ func main() {
 	for o := range pass {
 		fmt.Println("cooking", o.Dish, "for table", o.Table)
 	}
+
+	var menu *Tree[string]
+	for _, dish := range []string{"soup", "pasta", "risotto", "bread"} {
+		menu = menu.Insert(dish)
+	}
+	menu.Walk(func(dish string) { fmt.Print(dish, " ") })
+	fmt.Println()
 }
