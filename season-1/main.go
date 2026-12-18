@@ -22,6 +22,6 @@ func main() {
 	fmt.Printf("%v %T\n", Last(orders), Last(orders))
 	fmt.Println(Last[string](dishes))
 
-	lastOrder := Last
+	lastOrder := Last[Order]
 	fmt.Printf("%v %T\n", lastOrder(orders), lastOrder)
 }
