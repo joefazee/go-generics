@@ -43,4 +43,5 @@ func main() {
 
 	fmt.Println(menu.Get("soup"))
 	fmt.Println(menu.Get("pizza"))
+	fmt.Println(menu.Len())
 }
