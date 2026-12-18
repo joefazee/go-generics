@@ -148,3 +148,19 @@ func Observe[F ~func(context.Context, E) error, E any](in *Set, name string, opt
 	}
 	return p
 }
+
+// Guard: everyone must agree, and the first refusal wins.
+func Guard[F ~func(context.Context, T) error, T any](in *Set, name string, opts ...Option) *Point[F] {
+	p := declare[F](in, name, "guard", opts)
+	p.fold = func(all Named[F]) (F, error) {
+		return func(ctx context.Context, v T) error {
+			for who, check := range all {
+				if err := check(ctx, v); err != nil {
+					return fmt.Errorf("%s refused: %w", who, err)
+				}
+			}
+			return nil
+		}, nil
+	}
+	return p
+}
