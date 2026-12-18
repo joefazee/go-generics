@@ -20,14 +20,14 @@ func init() {
 	Payment.Add("card", func(total Cents) string {
 		return fmt.Sprintf("charge %v to the card on file", total)
 	})
-	listeners = append(listeners, func(ctx context.Context, o Order) error {
+	Placed.Add("kitchen", func(ctx context.Context, o Order) error {
 		fmt.Printf("kitchen: cooking for table %d\n", o.Table)
 		return nil
 	})
-	listeners = append(listeners, func(ctx context.Context, o Order) error {
+	Placed.Add("loyalty", func(ctx context.Context, o Order) error {
 		return errors.New("points service is down")
 	})
-	listeners = append(listeners, func(ctx context.Context, o Order) error {
+	Placed.Add("stock", func(ctx context.Context, o Order) error {
 		fmt.Printf("stock: %d dishes taken from the shelf\n", len(o.Dishes))
 		return nil
 	})

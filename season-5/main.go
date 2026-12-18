@@ -41,12 +41,11 @@ type Checkout func(Cents) string
 // OrderPlaced hears that an order was placed.
 type OrderPlaced func(context.Context, Order) error
 
-var listeners []OrderPlaced
-
 var (
 	points   = point.NewSet()
 	Printers = point.Provide[Printer](points, "tickets.printers", point.Doc("named ticket printers"))
 	Payment  = point.Slot[Checkout](points, "orders.payment", cash, point.Doc("how a table pays"))
+	Placed   = point.Observe[OrderPlaced](points, "orders.placed", point.Doc("hears every order"))
 )
 
 // cash is how a table pays when nobody plugged in anything else.
@@ -54,6 +53,7 @@ func cash(total Cents) string { return fmt.Sprintf("pay %v in cash at the counte
 
 func main() {
 	pay := must(Payment.Fold())
+	placed := must(Placed.Fold())
 
 	order := Order{Table: 4, Dishes: []Dish{{"Jollof rice", 1250}, {"Suya", 900}}}
 	for _, name := range []string{"kitchen", "receipt", "bar"} {
@@ -66,11 +66,8 @@ func main() {
 	}
 
 	ctx := context.Background()
-	for _, hear := range listeners {
-		if err := hear(ctx, order); err != nil {
-			fmt.Println("placed:", err)
-			break
-		}
+	if err := placed(ctx, order); err != nil {
+		fmt.Println("placed:", err)
 	}
 
 	fmt.Println(pay(order.Total()))
