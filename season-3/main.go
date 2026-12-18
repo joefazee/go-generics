@@ -30,4 +30,7 @@ func main() {
 	fmt.Println(plates.items)
 
 	fmt.Printf("%T\n%T\n", pass, plates)
+
+	specials := Stack{items: []Order{{Table: 2, Dish: "salad"}}}
+	fmt.Println(specials.items)
 }
