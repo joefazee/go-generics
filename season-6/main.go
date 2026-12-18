@@ -44,7 +44,7 @@ func (p Pager) Notify(table int, msg string) error {
 }
 
 // Announce tells n that an order is ready.
-func Announce[N Notifier](n N, o Order) error {
+func Announce(n Notifier, o Order) error {
 	return n.Notify(o.Table, "your order is ready")
 }
 
