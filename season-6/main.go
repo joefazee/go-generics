@@ -84,7 +84,7 @@ type Printer interface{ Print(v any) string }
 
 type Receipt struct{}
 
-func (Receipt) Print[T any](v T) string { return fmt.Sprint("receipt: ", v) }
+func (Receipt) Print(v any) string { return fmt.Sprint("receipt: ", v) }
 
 var _ Printer = Receipt{}
 
