@@ -1,9 +1,23 @@
 package main
 
+import "fmt"
+
 type Order struct {
 	Table  int
 	Dishes []string
 }
 
+func Last[T any](xs []T) T {
+	return xs[len(xs)-1]
+}
+
 func main() {
+	dishes := []string{"soup", "pasta", "tiramisu"}
+	orders := []Order{
+		{Table: 4, Dishes: []string{"soup"}},
+		{Table: 7, Dishes: []string{"pasta", "tiramisu"}},
+	}
+
+	fmt.Printf("%v %T\n", Last(dishes), Last(dishes))
+	fmt.Printf("%v %T\n", Last(orders), Last(orders))
 }
