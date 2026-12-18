@@ -164,3 +164,17 @@ func Guard[F ~func(context.Context, T) error, T any](in *Set, name string, opts 
 	}
 	return p
 }
+
+// Filter: a left fold over one value. Each filter gets what the last one returned.
+func Filter[F ~func(I, V) V, I, V any](in *Set, name string, opts ...Option) *Point[F] {
+	p := declare[F](in, name, "filter", opts)
+	p.fold = func(all Named[F]) (F, error) {
+		return func(info I, v V) V {
+			for _, f := range all {
+				v = f(info, v)
+			}
+			return v
+		}, nil
+	}
+	return p
+}
