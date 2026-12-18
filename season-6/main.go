@@ -49,7 +49,7 @@ func Biggest[T Amount](xs []T) T {
 
 // 4. WithTip adds a 15 percent tip.
 func WithTip[T Amount](bill T) T {
-	const percent T = 15
+	percent := T(15)
 	return bill + bill*percent/100
 }
 
