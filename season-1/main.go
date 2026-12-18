@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"slices"
 )
@@ -8,6 +9,11 @@ import (
 type Dish struct {
 	Name  string
 	Price float64
+}
+
+type Order struct {
+	Table  int
+	Dishes []string
 }
 
 func Keys[K comparable, V any](m map[K]V) []K {
@@ -26,6 +32,12 @@ func Map[T, U any](xs []T, f func(T) U) []U {
 	return out
 }
 
+func Decode[T any](data []byte) (T, error) {
+	var v T
+	err := json.Unmarshal(data, &v)
+	return v, err
+}
+
 func main() {
 	menu := map[string]Dish{
 		"soup":     {Name: "Tomato soup", Price: 6.5},
@@ -40,4 +52,8 @@ func main() {
 	dishes := []Dish{menu["soup"], menu["pasta"]}
 	names := Map(dishes, func(d Dish) string { return d.Name })
 	fmt.Printf("%q\n", names)
+
+	data := []byte(`{"table": 4, "dishes": ["soup", "pasta"]}`)
+	order, err := Decode(data)
+	fmt.Println(order, err)
 }
