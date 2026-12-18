@@ -36,6 +36,7 @@ func main() {
 	fmt.Println(MapList(MapList(menu, price), dollars))
 	fmt.Println(menu.Map(price).Map(dollars))
 
-	toNames := List[Dish].Map
+	toNames := List[Dish].Map[string]
 	fmt.Println(toNames(menu, func(d Dish) string { return d.Name }))
+	fmt.Printf("%T\n", toNames)
 }
