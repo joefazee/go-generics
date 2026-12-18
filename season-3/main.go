@@ -1,5 +1,7 @@
 package main
 
+import "fmt"
+
 type Cents int64
 
 type Dish struct {
@@ -36,4 +38,9 @@ func (m *MemStore[K, V]) Len() int {
 }
 
 func main() {
+	var menu Store[string, Dish] = NewMemStore[string, Dish]()
+	menu.Put("soup", Dish{Name: "soup", Price: 450})
+
+	fmt.Println(menu.Get("soup"))
+	fmt.Println(menu.Get("pizza"))
 }
