@@ -23,10 +23,25 @@ func Dishes(all []Dish) iter.Seq[Dish] {
 	}
 }
 
+// Where yields only the values that keep says yes to.
+func Where[V any](seq iter.Seq[V], keep func(V) bool) iter.Seq[V] {
+	return func(yield func(V) bool) {
+		for v := range seq {
+			if keep(v) && !yield(v) {
+				return
+			}
+		}
+	}
+}
+
 func main() {
 	menu := []Dish{{"Tomato soup", 650}, {"Fish pie", 1450}, {"Crab pie", 1850}, {"Lemon tart", 700}}
 
-	for d := range Dishes(menu) {
+	expensive := func(d Dish) bool { return d.Price > 1000 }
+
+	big := Where(Dishes(menu), expensive)
+	fmt.Printf("%T\n", big)
+	for d := range big {
 		fmt.Println(d.Name)
 	}
 }
