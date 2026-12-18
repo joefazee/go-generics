@@ -27,7 +27,12 @@ type Drink struct {
 	Price Cents
 }
 
-func NameOf[T Dish | Drink](item T) string { return item.Name }
+func (d Dish) Title() string  { return d.Name }
+func (d Drink) Title() string { return d.Name }
+
+type Item interface{ Title() string }
+
+func NameOf(item Item) string { return item.Title() }
 
 // 3. Amount is any number built on int64 or float64.
 type Amount interface{ ~int64 | ~float64 }
