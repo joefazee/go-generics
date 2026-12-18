@@ -61,5 +61,5 @@ func declare[F any](in *Set, name, kind string, opts []Option) *Point[F] {
 
 // Provide: named values that someone picks by name.
 func Provide[T any](in *Set, name string, opts ...Option) *Point[T] {
-	return declare(in, name, "provide", opts)
+	return declare[T](in, name, "provide", opts)
 }
