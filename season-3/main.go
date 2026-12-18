@@ -7,25 +7,26 @@ type Order struct {
 	Dish  string
 }
 
-// Notifier tells someone about anything.
+// Notifier sends a message to someone.
 type Notifier interface {
-	Notify[T any](T) error
+	Send(msg string) error
 }
 
 // Pager sends a short message to the staff.
 type Pager struct{}
 
-// Notify pages about a value of any type.
-func (Pager) Notify[T any](v T) error {
-	fmt.Println("page:", v)
+func (Pager) Send(msg string) error {
+	fmt.Println("page:", msg)
 	return nil
 }
 
-func main() {
-	var p Pager
-	p.Notify(Order{Table: 4, Dish: "soup"})
-	p.Notify("kitchen closes at ten")
+// Notify tells n about a value of any type.
+func Notify[T any](n Notifier, v T) error {
+	return n.Send(fmt.Sprint(v))
+}
 
-	var n Notifier = p
-	n.Notify(Order{Table: 7, Dish: "pasta"})
+func main() {
+	var n Notifier = Pager{}
+	Notify(n, Order{Table: 4, Dish: "soup"})
+	Notify(n, "kitchen closes at ten")
 }
