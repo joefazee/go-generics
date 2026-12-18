@@ -29,5 +29,9 @@ func Total(items []Priced) Cents {
 
 func main() {
 	dishes := []Dish{{"jollof", 1200}, {"suya", 800}}
-	fmt.Println(Total(dishes))
+	items := make([]Priced, len(dishes))
+	for i, d := range dishes {
+		items[i] = d
+	}
+	fmt.Println(Total(items))
 }
