@@ -18,6 +18,11 @@ func Ticket[T any](v T) string {
 	return fmt.Sprintf("TICKET %v", v)
 }
 
+// Receipt formats one dish for the customer.
+func Receipt(d Dish) string {
+	return fmt.Sprintf("%s ... %d", d.Name, d.Price)
+}
+
 func main() {
 	pie := Dish{Name: "Fish pie", Price: 1450}
 
@@ -27,4 +32,9 @@ func main() {
 	prices := []Cents{1450, 650, 700}
 	slices.SortFunc(prices, cmp.Compare)
 	fmt.Println(prices)
+
+	formats := []func(Dish) string{Ticket, Receipt}
+	for _, format := range formats {
+		fmt.Println(format(pie))
+	}
 }
