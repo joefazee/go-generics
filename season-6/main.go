@@ -5,113 +5,123 @@ import "fmt"
 // Cents is money, counted in cents.
 type Cents int64
 
-// 1. Label says what kind of value is on a ticket.
-func Label(v any) string {
-	switch v.(type) {
-	case Cents:
-		return "a price"
-	case string:
-		return "a dish name"
-	}
-	return "something else"
-}
+func (c Cents) String() string { return fmt.Sprintf("$%d.%02d", c/100, c%100) }
 
-// 2. A Dish and a Drink both have a Name.
 type Dish struct {
-	Name  string
-	Price Cents
+	Name string
+	Base Cents
 }
 
-type Drink struct {
-	Name  string
-	Price Cents
+type Order struct {
+	Table  int
+	Dishes []Dish
 }
 
-func (d Dish) Title() string  { return d.Name }
-func (d Drink) Title() string { return d.Name }
-
-type Item interface{ Title() string }
-
-func NameOf(item Item) string { return item.Title() }
-
-// 3. Amount is any number built on int64 or float64.
-type Amount interface{ ~int64 | ~float64 }
-
-func Biggest[T Amount](xs []T) T {
-	best := xs[0]
+// Map, Filter and Reduce, the way other languages do it.
+func Map[T, U any](xs []T, f func(T) U) []U {
+	out := make([]U, 0, len(xs))
 	for _, x := range xs {
-		if x > best {
-			best = x
-		}
-	}
-	return best
-}
-
-// 4. WithTip adds a 15 percent tip.
-func WithTip[T Amount](bill T) T {
-	percent := T(15)
-	return bill + bill*percent/100
-}
-
-// 5. Pair holds a key and a value.
-type Pair[K, V any] struct {
-	Key K
-	Val V
-}
-
-var special = Pair[string, Cents]{"soup", 450}
-
-// 6. Stack is a pile of anything.
-type Stack[T any] struct{ items []T }
-
-func (s *Stack[T]) Push(v T) { s.items = append(s.items, v) }
-
-func SumStack[T Amount](s *Stack[T]) T {
-	var total T
-	for _, v := range s.items {
-		total += v
-	}
-	return total
-}
-
-// 7. A Kitchen prepares orders.
-type Kitchen[T any] interface {
-	Prepare(order T) T
-}
-
-// 8. A Printer prints any value.
-type Printer interface{ Print(v any) string }
-
-type Receipt struct{}
-
-func (Receipt) Print(v any) string { return fmt.Sprint("receipt: ", v) }
-
-var _ Printer = Receipt{}
-
-// 9. Zip pairs up two lists.
-func Zip[A, B any](as []A, bs []B) []Pair[A, B] {
-	var out []Pair[A, B]
-	for i := range min(len(as), len(bs)) {
-		out = append(out, Pair[A, B]{as[i], bs[i]})
+		out = append(out, f(x))
 	}
 	return out
 }
 
-// 10. Double doubles any amount.
-func Double[T Amount](v T) T { return v * 2 }
+func Filter[T any](xs []T, keep func(T) bool) []T {
+	var out []T
+	for _, x := range xs {
+		if keep(x) {
+			out = append(out, x)
+		}
+	}
+	return out
+}
 
-// ID names a row, and remembers what kind of row it is.
-type ID[_ any] string
+func Reduce[T, A any](xs []T, start A, f func(A, T) A) A {
+	acc := start
+	for _, x := range xs {
+		acc = f(acc, x)
+	}
+	return acc
+}
+
+// TableTotal adds up what one table owes.
+func TableTotal(orders []Order, table int) Cents {
+	return Reduce(
+		Map(
+			Filter(orders, func(o Order) bool { return o.Table == table }),
+			func(o Order) Cents {
+				return Reduce(o.Dishes, Cents(0), func(sum Cents, d Dish) Cents { return sum + d.Base })
+			},
+		),
+		Cents(0),
+		func(sum, c Cents) Cents { return sum + c },
+	)
+}
+
+// Notifier tells someone that an order is ready.
+type Notifier interface {
+	Notify(table int, msg string) error
+}
+
+type Pager struct{ Name string }
+
+func (p Pager) Notify(table int, msg string) error {
+	fmt.Printf("[%s] table %d: %s\n", p.Name, table, msg)
+	return nil
+}
+
+// Announce tells n that an order is ready.
+func Announce[N Notifier](n N, o Order) error {
+	return n.Notify(o.Table, "your order is ready")
+}
+
+type Drink struct {
+	Name   string
+	Base   Cents
+	Refill bool
+}
+
+type Combo struct {
+	Dishes   []Dish
+	Discount Cents
+}
+
+// PriceOf works out what one item costs.
+func PriceOf[T Dish | Drink | Combo](item T) Cents {
+	switch v := any(item).(type) {
+	case Dish:
+		return v.Base
+	case Drink:
+		if v.Refill {
+			return v.Base + 100
+		}
+		return v.Base
+	case Combo:
+		var total Cents
+		for _, d := range v.Dishes {
+			total += d.Base
+		}
+		return total - v.Discount
+	}
+	panic("unreachable")
+}
 
 func main() {
-	fmt.Println(Label(Cents(450)), "/", Label("soup"))
-	fmt.Println(NameOf(Dish{Name: "Jollof", Price: 1200}))
-	fmt.Println(Biggest([]Cents{450, 1200, 800}))
-	fmt.Println(WithTip(Cents(1000)), WithTip(10.0))
-	fmt.Println(special.Key, special.Val)
-	fmt.Println(Receipt{}.Print(special))
-	fmt.Println(Double(Cents(450)))
+	soup := Dish{"Pepper soup", 1500}
+	rice := Dish{"Jollof rice", 1200}
+	zobo := Drink{"Zobo", 400, true}
+	lunch := Combo{[]Dish{soup, rice}, 300}
 
-	var id ID[Dish] = "dish-7"
-	fmt.Printf("%T %v\n", id, id)
+	orders := []Order{
+		{Table: 4, Dishes: []Dish{soup, rice}},
+		{Table: 7, Dishes: []Dish{rice}},
+		{Table: 4, Dishes: []Dish{soup}},
+	}
+	fmt.Println("table 4 owes", TableTotal(orders, 4))
+
+	if err := Announce(Pager{"kitchen"}, orders[0]); err != nil {
+		fmt.Println(err)
+	}
+
+	fmt.Println(PriceOf(soup), PriceOf(zobo), PriceOf(lunch))
 }
