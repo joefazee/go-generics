@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"cmp"
+	"fmt"
+)
 
 // Cents is money, counted in cents.
 type Cents int64
@@ -30,7 +33,7 @@ func Sum[T Number](xs []T) T {
 }
 
 // Largest returns the biggest value in xs.
-func Largest[T Number](xs []T) T {
+func Largest[T cmp.Ordered](xs []T) T {
 	best := xs[0]
 	for _, x := range xs {
 		if x > best {
@@ -53,4 +56,7 @@ func main() {
 	fmt.Println(Sum(plates), Largest(plates))
 
 	fmt.Println(Leftover(10, 3))
+
+	dishes := []string{"jollof", "suya", "egusi"}
+	fmt.Println(Largest(dishes))
 }
