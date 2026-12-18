@@ -19,7 +19,7 @@ type Priced interface {
 }
 
 // Total adds up the price of every item.
-func Total(items []Priced) Cents {
+func Total[T Priced](items []T) Cents {
 	var sum Cents
 	for _, item := range items {
 		sum += item.Price()
@@ -29,9 +29,5 @@ func Total(items []Priced) Cents {
 
 func main() {
 	dishes := []Dish{{"jollof", 1200}, {"suya", 800}}
-	items := make([]Priced, len(dishes))
-	for i, d := range dishes {
-		items[i] = d
-	}
-	fmt.Println(Total(items))
+	fmt.Println(Total(dishes))
 }
