@@ -46,8 +46,9 @@ func order(name string) error {
 
 func main() {
 	prices := Prices{1500, 400, 1200}
-	slices.Sort(prices)
-	fmt.Printf("%T %v\n", prices, prices)
+	sorted := slices.Clone(prices)
+	slices.Sort(sorted)
+	fmt.Printf("%T %v, still %v\n", sorted, sorted, prices)
 
 	menu := loadMenu()
 	fmt.Println(slices.Sorted(maps.Keys(menu)))

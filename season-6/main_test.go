@@ -7,10 +7,11 @@ import (
 	"testing"
 )
 
-func TestSortKeepsOurType(t *testing.T) {
+func TestCloneKeepsOurTypeAndSortSortsTheCopy(t *testing.T) {
 	prices := Prices{1500, 400, 1200}
-	slices.Sort(prices)
-	if got := fmt.Sprintf("%T %v", prices, prices); got != "main.Prices [400 1200 1500]" {
+	sorted := slices.Clone(prices)
+	slices.Sort(sorted)
+	if got := fmt.Sprintf("%T %v %v", sorted, sorted, prices); got != "main.Prices [400 1200 1500] [1500 400 1200]" {
 		t.Errorf("got %q", got)
 	}
 }
