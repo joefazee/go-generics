@@ -44,12 +44,16 @@ type OrderPlaced func(context.Context, Order) error
 // OrderCheck may refuse an order with an error.
 type OrderCheck func(context.Context, Order) error
 
+// PriceRule changes the price of an order.
+type PriceRule func(Order, Cents) Cents
+
 var (
 	points   = point.NewSet()
 	Printers = point.Provide[Printer](points, "tickets.printers", point.Doc("named ticket printers"))
 	Payment  = point.Slot[Checkout](points, "orders.payment", cash, point.Doc("how a table pays"))
 	Placed   = point.Observe[OrderPlaced](points, "orders.placed", point.Doc("hears every order"))
 	Checks   = point.Guard[OrderCheck](points, "orders.check", point.Doc("may refuse an order"))
+	Prices   = point.Provide[PriceRule](points, "orders.price", point.Doc("changes the price"))
 )
 
 // cash is how a table pays when nobody plugged in anything else.
@@ -75,7 +79,11 @@ func main() {
 		if err := placed(ctx, order); err != nil {
 			fmt.Println("placed:", err)
 		}
-		fmt.Println(pay(order.Total()))
+		total := order.Total()
+		for _, rule := range Prices.All() {
+			total = rule(order, order.Total())
+		}
+		fmt.Println(pay(total))
 	}
 
 	fmt.Println()

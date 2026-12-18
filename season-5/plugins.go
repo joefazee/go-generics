@@ -44,4 +44,14 @@ func init() {
 		}
 		return nil
 	})
+	Prices.Add("happy hour", func(o Order, total Cents) Cents {
+		next := total - 500
+		fmt.Printf("happy hour: %v -> %v\n", total, next)
+		return next
+	})
+	Prices.Add("service", func(o Order, total Cents) Cents {
+		next := total + total/10
+		fmt.Printf("service: %v -> %v\n", total, next)
+		return next
+	})
 }
