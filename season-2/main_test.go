@@ -26,3 +26,13 @@ func TestDouble(t *testing.T) {
 		t.Errorf("Double = %q", got)
 	}
 }
+
+// Tip is built on Cents, but its underlying type is still int64, so it fits ~int64 too.
+type Tip Cents
+
+func TestTypeBuiltOnCents(t *testing.T) {
+	tips := Sum([]Tip{200, 150})
+	if got := fmt.Sprintf("%v %T", tips, tips); got != "350 main.Tip" {
+		t.Errorf("Sum(tips) = %q", got)
+	}
+}
