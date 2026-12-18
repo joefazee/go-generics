@@ -25,4 +25,7 @@ func main() {
 
 	seated := []Table{{Number: 4, Seats: 2}, {Number: 7, Seats: 6}}
 	fmt.Println(Contains(seated, Table{Number: 7, Seats: 6}))
+
+	combos := [][]string{{"soup", "bread"}, {"pasta", "wine"}}
+	fmt.Println(Contains(combos, []string{"soup", "bread"}))
 }
