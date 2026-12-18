@@ -48,3 +48,13 @@ type Option func(*Info)
 func Doc(text string) Option {
 	return func(i *Info) { i.Doc = text }
 }
+
+// declare is the one constructor behind every kind of point.
+func declare[F any](in *Set, name, kind string, opts []Option) *Point[F] {
+	p := &Point[F]{info: Info{Name: name, Kind: kind}}
+	for _, opt := range opts {
+		opt(&p.info)
+	}
+	in.points = append(in.points, p)
+	return p
+}
