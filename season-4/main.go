@@ -20,7 +20,21 @@ func (o Orders) Total() Cents {
 	return sum
 }
 
+// Filter keeps the elements that keep says yes to.
+func Filter[E any](s []E, keep func(E) bool) []E {
+	var out []E
+	for _, v := range s {
+		if keep(v) {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
 func main() {
 	orders := Orders{{Table: 1, Bill: 1250}, {Table: 2, Bill: 800}, {Table: 3, Bill: 4300}}
 	fmt.Println(orders.Total())
+
+	big := Filter(orders, func(o Order) bool { return o.Bill > 1000 })
+	fmt.Println(big.Total())
 }
