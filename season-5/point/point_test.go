@@ -1,6 +1,8 @@
 package point_test
 
 import (
+	"context"
+	"errors"
 	"testing"
 
 	"kitchen/point"
@@ -38,5 +40,28 @@ func TestSlotWantsExactlyOne(t *testing.T) {
 	payment.Add("wallet", func(total int) string { return "wallet" })
 	if _, err := payment.Fold(); err == nil {
 		t.Fatal("two providers: want an error")
+	}
+}
+
+func TestObserveEveryoneHears(t *testing.T) {
+	placed := point.Observe[func(context.Context, int) error](point.NewSet(), "orders.placed")
+	var heard []string
+	for _, who := range []string{"kitchen", "loyalty", "stock"} {
+		placed.Add(who, func(ctx context.Context, table int) error {
+			heard = append(heard, who)
+			if who == "loyalty" {
+				return errors.New("points service is down")
+			}
+			return nil
+		})
+	}
+
+	hear, _ := placed.Fold()
+	err := hear(context.Background(), 4)
+	if len(heard) != 3 {
+		t.Fatalf("heard by %v, want all three", heard)
+	}
+	if err == nil || err.Error() != "loyalty: points service is down" {
+		t.Fatalf("err = %v, want the loyalty failure", err)
 	}
 }
