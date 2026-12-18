@@ -19,5 +19,6 @@ func main() {
 	dishID := ID[Dish]("d-4")
 
 	CancelOrder(orderID)
+	CancelOrder(dishID)
 	fmt.Printf("%T %T\n", orderID, dishID)
 }
