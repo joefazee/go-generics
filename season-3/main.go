@@ -45,6 +45,24 @@ func Preload[S Store[K, V], K comparable, V any](s S, items map[K]V) S {
 	return s
 }
 
+// Adder is anything that can add another of its own type.
+type Adder[A Adder[A]] interface {
+	Add(A) A
+}
+
+func (c Cents) Add(d Cents) Cents {
+	return c + d
+}
+
+// SumAll adds up values that know how to add themselves.
+func SumAll[A Adder[A]](first A, rest ...A) A {
+	total := first
+	for _, v := range rest {
+		total = total.Add(v)
+	}
+	return total
+}
+
 func main() {
 	var menu Store[string, Dish] = NewMemStore[string, Dish]()
 	menu.Put("soup", Dish{Name: "soup", Price: 450})
@@ -58,4 +76,6 @@ func main() {
 	})
 	fmt.Println(store.Len())
 	fmt.Printf("%T\n", store)
+
+	fmt.Println(SumAll(Cents(450), 1200, 1400))
 }
