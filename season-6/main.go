@@ -59,7 +59,7 @@ type Pair[K, V any] struct {
 	Val V
 }
 
-var special = Pair{"soup", Cents(450)}
+var special = Pair[string, Cents]{"soup", 450}
 
 // 6. Stack is a pile of anything.
 type Stack[T any] struct{ items []T }
