@@ -18,7 +18,7 @@ func Average[T int | float64](xs []T) T {
 
 // ServiceCharge is ten percent of the bill.
 func ServiceCharge[T int | float64](bill T) T {
-	return bill * 0.1
+	return bill * 10 / 100
 }
 
 func main() {
