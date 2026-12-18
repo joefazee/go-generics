@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"context"
+	"fmt"
+)
 
 // Set holds each value once.
 type Set[T comparable] map[T]struct{}
@@ -17,6 +20,14 @@ func (s Set[T]) Has(v T) bool {
 // List is a slice of any element type.
 type List[T any] []T
 
+// Handler handles one value of type T.
+type Handler[T any] func(context.Context, T) error
+
+type Order struct {
+	Table int
+	Dish  string
+}
+
 func main() {
 	seated := Set[int]{}
 	seated.Add(4)
@@ -27,4 +38,10 @@ func main() {
 	specials := List[string]{"soup"}
 	specials = append(specials, "pasta")
 	fmt.Println(specials, len(specials))
+
+	var notify Handler[Order] = func(ctx context.Context, o Order) error {
+		fmt.Println("kitchen: table", o.Table, "wants", o.Dish)
+		return nil
+	}
+	notify(context.Background(), Order{Table: 4, Dish: "soup"})
 }
