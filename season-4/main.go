@@ -23,6 +23,11 @@ func Receipt(d Dish) string {
 	return fmt.Sprintf("%s ... %d", d.Name, d.Price)
 }
 
+// Shout is what the literal wanted to be: a declared generic function.
+func Shout[T any](v T) string {
+	return fmt.Sprintf("%v!", v)
+}
+
 func main() {
 	pie := Dish{Name: "Fish pie", Price: 1450}
 
@@ -38,6 +43,5 @@ func main() {
 		fmt.Println(format(pie))
 	}
 
-	shout := func[T any](v T) string { return fmt.Sprintf("%v!", v) }
-	fmt.Println(shout(pie))
+	fmt.Println(Shout(pie))
 }
