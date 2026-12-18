@@ -59,6 +59,26 @@ type Combo struct {
 	Discount Cents
 }
 
+// Priced is anything on the bill.
+type Priced interface{ Price() Cents }
+
+func (d Dish) Price() Cents { return d.Base }
+
+func (d Drink) Price() Cents {
+	if d.Refill {
+		return d.Base + 100
+	}
+	return d.Base
+}
+
+func (c Combo) Price() Cents {
+	var total Cents
+	for _, d := range c.Dishes {
+		total += d.Base
+	}
+	return total - c.Discount
+}
+
 func main() {
 	soup := Dish{"Pepper soup", 1500}
 	rice := Dish{"Jollof rice", 1200}
