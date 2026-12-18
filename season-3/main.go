@@ -14,10 +14,17 @@ func (s Set[T]) Has(v T) bool {
 	return ok
 }
 
+// List is a slice of any element type.
+type List[T any] []T
+
 func main() {
 	seated := Set[int]{}
 	seated.Add(4)
 	seated.Add(7)
 	seated.Add(4)
 	fmt.Println(seated.Has(4), seated.Has(9), len(seated))
+
+	specials := List[string]{"soup"}
+	specials = append(specials, "pasta")
+	fmt.Println(specials, len(specials))
 }
