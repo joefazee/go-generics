@@ -5,8 +5,11 @@ import "fmt"
 // Cents is money, counted in cents.
 type Cents int64
 
+// Grams is how much food goes on a plate.
+type Grams float64
+
 // Sum adds up every value in xs.
-func Sum[T int64 | float64](xs []T) T {
+func Sum[T ~int64 | ~float64](xs []T) T {
 	var total T
 	for _, x := range xs {
 		total += x
@@ -19,5 +22,10 @@ func main() {
 	fmt.Println(Sum(bills))
 
 	prices := []Cents{1200, 450}
-	fmt.Println(Sum(prices))
+	total := Sum(prices)
+	fmt.Printf("%v %T\n", total, total)
+
+	portions := []Grams{250, 180.5}
+	weight := Sum(portions)
+	fmt.Printf("%v %T\n", weight, weight)
 }
