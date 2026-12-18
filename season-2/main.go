@@ -27,8 +27,30 @@ func (o *Order) Load(row []byte) error {
 	return nil
 }
 
+// Loader is anything that can fill itself from a row.
+type Loader interface {
+	Load(row []byte) error
+}
+
+// LoadAll loads one value of type T from every row.
+func LoadAll[T Loader](rows [][]byte) ([]T, error) {
+	var out []T
+	for _, row := range rows {
+		var v T
+		if err := v.Load(row); err != nil {
+			return nil, err
+		}
+		out = append(out, v)
+	}
+	return out, nil
+}
+
 func main() {
 	var o Order
 	err := o.Load([]byte("4:jollof,suya"))
 	fmt.Println(o, err)
+
+	rows := [][]byte{[]byte("4:jollof,suya"), []byte("7:egusi")}
+	orders, err := LoadAll[Order](rows)
+	fmt.Println(orders, err)
 }
