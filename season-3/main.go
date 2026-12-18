@@ -9,32 +9,23 @@ type Order struct {
 
 type Plate string
 
-// OrderStack holds orders waiting at the kitchen pass.
-type OrderStack struct {
-	items []Order
+// Stack holds values of one type, T.
+type Stack[T any] struct {
+	items []T
 }
 
-func PushOrder(s *OrderStack, o Order) {
-	s.items = append(s.items, o)
-}
-
-// PlateStack holds clean plates.
-type PlateStack struct {
-	items []Plate
-}
-
-func PushPlate(s *PlateStack, p Plate) {
-	s.items = append(s.items, p)
+func Push[T any](s *Stack[T], v T) {
+	s.items = append(s.items, v)
 }
 
 func main() {
-	var pass OrderStack
-	PushOrder(&pass, Order{Table: 4, Dish: "soup"})
-	PushOrder(&pass, Order{Table: 7, Dish: "pasta"})
+	var pass Stack
+	Push(&pass, Order{Table: 4, Dish: "soup"})
+	Push(&pass, Order{Table: 7, Dish: "pasta"})
 	fmt.Println(pass.items)
 
-	var plates PlateStack
-	PushPlate(&plates, "large")
-	PushPlate(&plates, "small")
+	var plates Stack
+	Push(&plates, "large")
+	Push(&plates, "small")
 	fmt.Println(plates.items)
 }
