@@ -1,5 +1,7 @@
 package main
 
+import "fmt"
+
 type Dish struct {
 	Name  string
 	Price float64
@@ -10,21 +12,18 @@ type Drink struct {
 	Price float64
 }
 
-func Add[T any](a, b T) T {
-	return a + b
-}
-
-func NameOf[T Dish | Drink](item T) string {
-	return item.Name
-}
-
 func Kind[T any](item T) string {
-	switch item.(type) {
+	switch any(item).(type) {
 	case Dish:
 		return "dish"
+	case Drink:
+		return "drink"
 	}
-	return "drink"
+	return "something else"
 }
 
 func main() {
+	fmt.Println(Kind(Dish{Name: "Tiramisu"}))
+	fmt.Println(Kind(Drink{Name: "Espresso"}))
+	fmt.Println(Kind(42))
 }
