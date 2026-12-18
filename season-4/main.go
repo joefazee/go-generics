@@ -24,4 +24,6 @@ func main() {
 
 	bill := Max(Cents(450), 900)
 	fmt.Printf("%v %T\n", bill, bill)
+
+	fmt.Println(Max(Cents(450), 2.5))
 }
