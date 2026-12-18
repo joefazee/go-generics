@@ -6,7 +6,7 @@ import "fmt"
 type Cents int64
 
 // 1. Label says what kind of value is on a ticket.
-func Label[T any](v T) string {
+func Label(v any) string {
 	switch v.(type) {
 	case Cents:
 		return "a price"
