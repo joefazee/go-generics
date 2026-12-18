@@ -19,13 +19,15 @@ func Push[T any](s *Stack[T], v T) {
 }
 
 func main() {
-	var pass Stack
+	var pass Stack[Order]
 	Push(&pass, Order{Table: 4, Dish: "soup"})
 	Push(&pass, Order{Table: 7, Dish: "pasta"})
 	fmt.Println(pass.items)
 
-	var plates Stack
+	var plates Stack[Plate]
 	Push(&plates, "large")
 	Push(&plates, "small")
 	fmt.Println(plates.items)
+
+	fmt.Printf("%T\n%T\n", pass, plates)
 }
