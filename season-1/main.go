@@ -2,16 +2,8 @@ package main
 
 import "fmt"
 
-func SumInts(xs []int) int {
-	var total int
-	for _, x := range xs {
-		total += x
-	}
-	return total
-}
-
-func SumFloats(xs []float64) float64 {
-	var total float64
+func Sum(xs []any) any {
+	var total any
 	for _, x := range xs {
 		total += x
 	}
@@ -20,8 +12,8 @@ func SumFloats(xs []float64) float64 {
 
 func main() {
 	counts := []int{3, 1, 4}
-	fmt.Println("dishes sold:", SumInts(counts))
+	fmt.Println("dishes sold:", Sum(counts))
 
 	prices := []float64{12.5, 9.75, 4.25}
-	fmt.Println("revenue:", SumFloats(prices))
+	fmt.Println("revenue:", Sum(prices))
 }
