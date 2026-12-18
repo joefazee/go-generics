@@ -32,12 +32,6 @@ type Order struct {
 // Pass carries values of one type between goroutines.
 type Pass[T any] chan T
 
-type Special[T any] T
-
-type Boxed[T any] struct {
-	T
-}
-
 // Tree keeps values in order. It refers to itself.
 type Tree[T cmp.Ordered] struct {
 	Left, Right *Tree[T]
