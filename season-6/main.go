@@ -66,8 +66,8 @@ type Stack[T any] struct{ items []T }
 
 func (s *Stack[T]) Push(v T) { s.items = append(s.items, v) }
 
-func (s *Stack[int]) Sum() int {
-	total := 0
+func SumStack[T Amount](s *Stack[T]) T {
+	var total T
 	for _, v := range s.items {
 		total += v
 	}
