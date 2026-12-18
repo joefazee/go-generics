@@ -23,4 +23,9 @@ func main() {
 	seated := &Point[TableSeated]{name: "table.seated"}
 
 	fmt.Printf("%T\n%T\n", placed, seated)
+
+	all := []any{placed, seated}
+	for _, p := range all {
+		fmt.Println(p.name)
+	}
 }
