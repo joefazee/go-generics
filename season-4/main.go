@@ -21,8 +21,8 @@ func (o Orders) Total() Cents {
 }
 
 // Filter keeps the elements that keep says yes to.
-func Filter[E any](s []E, keep func(E) bool) []E {
-	var out []E
+func Filter[S []E, E any](s S, keep func(E) bool) S {
+	var out S
 	for _, v := range s {
 		if keep(v) {
 			out = append(out, v)
