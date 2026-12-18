@@ -30,10 +30,17 @@ func Largest[T Number](xs []T) T {
 	return best
 }
 
+// Leftover is what remains when n is shared out evenly between k.
+func Leftover[T Number](n, k T) T {
+	return n % k
+}
+
 func main() {
 	prices := []Cents{1200, 450, 800}
 	fmt.Println(Sum(prices), Largest(prices))
 
 	plates := []int{3, 5, 2}
 	fmt.Println(Sum(plates), Largest(plates))
+
+	fmt.Println(Leftover(10, 3))
 }
