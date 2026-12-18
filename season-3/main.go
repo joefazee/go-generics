@@ -7,6 +7,11 @@ type Order struct {
 	Dish  string
 }
 
+// Notifier tells someone about an order.
+type Notifier interface {
+	Notify(Order) error
+}
+
 // Pager sends a short message to the staff.
 type Pager struct{}
 
@@ -20,4 +25,7 @@ func main() {
 	var p Pager
 	p.Notify(Order{Table: 4, Dish: "soup"})
 	p.Notify("kitchen closes at ten")
+
+	var n Notifier = p
+	n.Notify(Order{Table: 7, Dish: "pasta"})
 }
