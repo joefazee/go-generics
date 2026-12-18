@@ -57,4 +57,5 @@ func main() {
 	tips.Push(5)
 	tips.Push(10)
 	fmt.Println(SumStack(&tips))
+	fmt.Println(SumStack(&pass))
 }
