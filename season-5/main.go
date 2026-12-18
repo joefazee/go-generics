@@ -51,26 +51,22 @@ var (
 // cash is how a table pays when nobody plugged in anything else.
 func cash(total Cents) string { return fmt.Sprintf("pay %v in cash at the counter", total) }
 
+var tonight = []Order{
+	{Table: 4, Dishes: []Dish{{"Jollof rice", 1250}, {"Suya", 900}}},
+	{Table: 9, Dishes: []Dish{{"Pepper soup", 1100}, {"Puff-puff", 500}}},
+}
+
 func main() {
 	pay := must(Payment.Fold())
 	placed := must(Placed.Fold())
 
-	order := Order{Table: 4, Dishes: []Dish{{"Jollof rice", 1250}, {"Suya", 900}}}
-	for _, name := range []string{"kitchen", "receipt", "bar"} {
-		ticket, ok := Printers.Pick(name)
-		if !ok {
-			fmt.Println("no printer called", name)
-			continue
-		}
-		fmt.Println(ticket(order))
-	}
-
 	ctx := context.Background()
-	if err := placed(ctx, order); err != nil {
-		fmt.Println("placed:", err)
+	for _, order := range tonight {
+		if err := placed(ctx, order); err != nil {
+			fmt.Println("placed:", err)
+		}
+		fmt.Println(pay(order.Total()))
 	}
-
-	fmt.Println(pay(order.Total()))
 
 	fmt.Println()
 	for p := range points.All() {
