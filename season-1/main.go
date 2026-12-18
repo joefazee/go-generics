@@ -41,7 +41,7 @@ func (o Order) String() string {
 	return fmt.Sprintf("table %d, %d dishes", o.Table, len(o.Dishes))
 }
 
-func Describe[T fmt.Stringer](v T) string {
+func Describe(v fmt.Stringer) string {
 	return "order: " + v.String()
 }
 
