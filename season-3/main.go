@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 )
@@ -30,6 +31,24 @@ type Order struct {
 
 // Pass carries values of one type between goroutines.
 type Pass[T any] chan T
+
+// Tree keeps values in order. It refers to itself.
+type Tree[T cmp.Ordered] struct {
+	Left, Right *Tree[T]
+	Val         T
+}
+
+func (t *Tree[T]) Insert(v T) *Tree[T] {
+	if t == nil {
+		return &Tree[T]{Val: v}
+	}
+	if v < t.Val {
+		t.Left = t.Left.Insert(v)
+	} else {
+		t.Right = t.Right.Insert(v)
+	}
+	return t
+}
 
 func main() {
 	seated := Set[int]{}
