@@ -29,6 +29,12 @@ func Safely[F ~func(context.Context, E) error, E any](f F) F {
 	}
 }
 
+// EventName names the event type of a callback type.
+func EventName[F ~func(context.Context, E) error, E any]() string {
+	var event E
+	return fmt.Sprintf("%T", event)
+}
+
 func main() {
 	ctx := context.Background()
 
@@ -43,4 +49,6 @@ func main() {
 	}
 	seated = Safely(seated)
 	fmt.Printf("seated: %v (%T)\n", seated(ctx, 4), seated)
+
+	fmt.Println(EventName[OrderPlaced](), EventName[TableSeated]())
 }
