@@ -54,6 +54,6 @@ func main() {
 	fmt.Printf("%q\n", names)
 
 	data := []byte(`{"table": 4, "dishes": ["soup", "pasta"]}`)
-	order, err := Decode(data)
+	order, err := Decode[Order](data)
 	fmt.Println(order, err)
 }
