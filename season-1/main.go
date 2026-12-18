@@ -38,6 +38,11 @@ func Decode[T any](data []byte) (T, error) {
 	return v, err
 }
 
+func Cast[From, To any](v From) (To, bool) {
+	t, ok := any(v).(To)
+	return t, ok
+}
+
 func main() {
 	menu := map[string]Dish{
 		"soup":     {Name: "Tomato soup", Price: 6.5},
@@ -56,4 +61,8 @@ func main() {
 	data := []byte(`{"table": 4, "dishes": ["soup", "pasta"]}`)
 	order, err := Decode[Order](data)
 	fmt.Println(order, err)
+
+	settings := map[string]any{"tables": 12, "name": "Luigi's"}
+	tables, ok := Cast[int](settings["tables"])
+	fmt.Println(tables, ok)
 }
