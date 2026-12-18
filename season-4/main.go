@@ -37,4 +37,7 @@ func main() {
 	for _, format := range formats {
 		fmt.Println(format(pie))
 	}
+
+	shout := func[T any](v T) string { return fmt.Sprintf("%v!", v) }
+	fmt.Println(shout(pie))
 }
