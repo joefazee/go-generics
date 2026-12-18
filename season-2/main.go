@@ -49,7 +49,12 @@ func LoadAll[T any, PT interface {
 }
 
 // Ticket follows one order through the kitchen.
-type Ticket[P *Order] struct {
+type Ticket[P interface{ *Order }] struct {
+	order P
+}
+
+// Tab is the same idea, fixed with a trailing comma.
+type Tab[P *Order,] struct {
 	order P
 }
 
