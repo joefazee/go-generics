@@ -37,7 +37,7 @@ func NameOf(item Item) string { return item.Title() }
 // 3. Amount is any number built on int64 or float64.
 type Amount interface{ ~int64 | ~float64 }
 
-func Biggest(xs []Amount) Amount {
+func Biggest[T Amount](xs []T) T {
 	best := xs[0]
 	for _, x := range xs {
 		if x > best {
