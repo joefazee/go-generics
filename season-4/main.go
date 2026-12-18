@@ -16,6 +16,7 @@ type Dish struct {
 func Dishes(all []Dish) iter.Seq[Dish] {
 	return func(yield func(Dish) bool) {
 		for _, d := range all {
+			fmt.Println("  kitchen looks at", d.Name)
 			if !yield(d) {
 				return
 			}
@@ -43,5 +44,6 @@ func main() {
 	fmt.Printf("%T\n", big)
 	for d := range big {
 		fmt.Println(d.Name)
+		break
 	}
 }
