@@ -19,6 +19,16 @@ type Order struct {
 
 // TableTotal adds up what one table owes.
 func TableTotal(orders []Order, table int) Cents {
+	var total Cents
+	for _, o := range orders {
+		if o.Table != table {
+			continue
+		}
+		for _, d := range o.Dishes {
+			total += d.Base
+		}
+	}
+	return total
 }
 
 // Notifier tells someone that an order is ready.
