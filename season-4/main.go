@@ -31,6 +31,9 @@ func main() {
 	bill := Max(Cents(450), 900)
 	fmt.Printf("%v %T\n", bill, bill)
 
-	tip := Zero()
+	tip := Zero[Cents]()
 	fmt.Printf("%v %T\n", tip, tip)
+
+	var reset func() Cents = Zero
+	fmt.Printf("%v %T\n", reset(), reset)
 }
