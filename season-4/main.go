@@ -15,6 +15,12 @@ func Max[T cmp.Ordered](a, b T) T {
 	return b
 }
 
+// Zero returns the zero value of T.
+func Zero[T any]() T {
+	var zero T
+	return zero
+}
+
 func main() {
 	guests := Max(3, 7)
 	fmt.Printf("%v %T\n", guests, guests)
@@ -25,5 +31,6 @@ func main() {
 	bill := Max(Cents(450), 900)
 	fmt.Printf("%v %T\n", bill, bill)
 
-	fmt.Println(Max(Cents(450), 2.5))
+	tip := Zero()
+	fmt.Printf("%v %T\n", tip, tip)
 }
