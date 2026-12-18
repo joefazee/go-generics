@@ -19,6 +19,26 @@ func Max[T int | float64](a, b T) T {
 	return b
 }
 
+type Saver interface {
+	Save() string
+}
+
+func (o Order) Save() string {
+	return fmt.Sprintf("table %d: sent to the kitchen printer", o.Table)
+}
+
+func (d Dish) Save() string {
+	return fmt.Sprintf("%s: written to the menu file", d.Name)
+}
+
+func SaveAll(items []Saver) {
+	for _, item := range items {
+		fmt.Println(item.Save())
+	}
+}
+
 func main() {
 	fmt.Println(Max(3, 7), Max(12.5, 9.75))
+
+	SaveAll([]Saver{Order{Table: 4}, Dish{Name: "Tiramisu"}})
 }
