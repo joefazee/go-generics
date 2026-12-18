@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 
 	"kitchen/point"
 )
@@ -39,10 +40,15 @@ type Checkout func(Cents) string
 var (
 	points   = point.NewSet()
 	Printers = point.Provide[Printer](points, "tickets.printers", point.Doc("named ticket printers"))
-	Payment  = point.Provide[Checkout](points, "orders.payment", point.Doc("how a table pays"))
+	Payment  = point.Slot[Checkout](points, "orders.payment", cash, point.Doc("how a table pays"))
 )
 
+// cash is how a table pays when nobody plugged in anything else.
+func cash(total Cents) string { return fmt.Sprintf("pay %v in cash at the counter", total) }
+
 func main() {
+	pay := must(Payment.Fold())
+
 	order := Order{Table: 4, Dishes: []Dish{{"Jollof rice", 1250}, {"Suya", 900}}}
 	for _, name := range []string{"kitchen", "receipt", "bar"} {
 		ticket, ok := Printers.Pick(name)
@@ -53,10 +59,6 @@ func main() {
 		fmt.Println(ticket(order))
 	}
 
-	var pay Checkout
-	for _, fn := range Payment.All() {
-		pay = fn
-	}
 	fmt.Println(pay(order.Total()))
 
 	fmt.Println()
@@ -64,4 +66,13 @@ func main() {
 		i := p.Info()
 		fmt.Printf("%-18s %-8s %s\n", i.Name, i.Kind, i.Doc)
 	}
+}
+
+// must stops the restaurant at startup when a point cannot be folded.
+func must[F any](fn F, err error) F {
+	if err != nil {
+		fmt.Println("startup:", err)
+		os.Exit(1)
+	}
+	return fn
 }
