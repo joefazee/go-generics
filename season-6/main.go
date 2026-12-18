@@ -17,45 +17,8 @@ type Order struct {
 	Dishes []Dish
 }
 
-// Map, Filter and Reduce, the way other languages do it.
-func Map[T, U any](xs []T, f func(T) U) []U {
-	out := make([]U, 0, len(xs))
-	for _, x := range xs {
-		out = append(out, f(x))
-	}
-	return out
-}
-
-func Filter[T any](xs []T, keep func(T) bool) []T {
-	var out []T
-	for _, x := range xs {
-		if keep(x) {
-			out = append(out, x)
-		}
-	}
-	return out
-}
-
-func Reduce[T, A any](xs []T, start A, f func(A, T) A) A {
-	acc := start
-	for _, x := range xs {
-		acc = f(acc, x)
-	}
-	return acc
-}
-
 // TableTotal adds up what one table owes.
 func TableTotal(orders []Order, table int) Cents {
-	return Reduce(
-		Map(
-			Filter(orders, func(o Order) bool { return o.Table == table }),
-			func(o Order) Cents {
-				return Reduce(o.Dishes, Cents(0), func(sum Cents, d Dish) Cents { return sum + d.Base })
-			},
-		),
-		Cents(0),
-		func(sum, c Cents) Cents { return sum + c },
-	)
 }
 
 // Notifier tells someone that an order is ready.
