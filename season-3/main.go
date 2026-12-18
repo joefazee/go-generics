@@ -28,6 +28,9 @@ type Order struct {
 	Dish  string
 }
 
+// Pass carries values of one type between goroutines.
+type Pass[T any] chan T
+
 func main() {
 	seated := Set[int]{}
 	seated.Add(4)
@@ -44,4 +47,13 @@ func main() {
 		return nil
 	}
 	notify(context.Background(), Order{Table: 4, Dish: "soup"})
+
+	pass := make(Pass[Order])
+	go func() {
+		pass <- Order{Table: 7, Dish: "pasta"}
+		close(pass)
+	}()
+	for o := range pass {
+		fmt.Println("cooking", o.Dish, "for table", o.Table)
+	}
 }
