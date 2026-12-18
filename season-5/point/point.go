@@ -111,3 +111,21 @@ func declare[F any](in *Set, name, kind string, opts []Option) *Point[F] {
 func Provide[T any](in *Set, name string, opts ...Option) *Point[T] {
 	return declare[T](in, name, "provide", opts)
 }
+
+// Slot: exactly one provider answers, or the fallback when there is none.
+func Slot[F any](in *Set, name string, fallback F, opts ...Option) *Point[F] {
+	p := declare[F](in, name, "slot", opts)
+	p.fold = func(all Named[F]) (F, error) {
+		chosen := fallback
+		var names []string
+		for who, fn := range all {
+			chosen = fn
+			names = append(names, who)
+		}
+		if len(names) > 1 {
+			return fallback, fmt.Errorf("%s: %d providers %v, choose one", name, len(names), names)
+		}
+		return chosen, nil
+	}
+	return p
+}
