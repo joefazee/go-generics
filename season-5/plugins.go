@@ -10,4 +10,7 @@ func init() {
 	Printers.Add("receipt", func(o Order) string {
 		return fmt.Sprintf("RECEIPT  table %d: %v", o.Table, o.Total())
 	})
+	Printers.Add("bar", func(o Order) int {
+		return len(o.Dishes)
+	})
 }
