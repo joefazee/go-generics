@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"time"
 
 	"kitchen/point"
 )
@@ -77,6 +78,10 @@ func main() {
 			fmt.Println(err)
 			continue
 		}
+		if err := takeOrder(ctx, order); err != nil {
+			fmt.Println(err)
+			continue
+		}
 		if err := placed(ctx, order); err != nil {
 			fmt.Println("placed:", err)
 		}
@@ -89,6 +94,18 @@ func main() {
 		i := p.Info()
 		fmt.Printf("%-18s %-8s %s\n", i.Name, i.Kind, i.Doc)
 	}
+}
+
+// takeOrder sends an order to the kitchen, and logging and timing moved in too.
+func takeOrder(ctx context.Context, o Order) error {
+	start := time.Now()
+	fmt.Println("log: taking table", o.Table)
+	ticket, _ := Printers.Pick("kitchen")
+	time.Sleep(20 * time.Millisecond) // the kitchen printer is slow
+	fmt.Println(ticket(o))
+	fmt.Println("log: took table", o.Table)
+	fmt.Printf("timing: table %d took %v\n", o.Table, time.Since(start).Round(10*time.Millisecond))
+	return nil
 }
 
 // must stops the restaurant at startup when a point cannot be folded.
