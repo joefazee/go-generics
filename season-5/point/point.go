@@ -178,3 +178,21 @@ func Filter[F ~func(I, V) V, I, V any](in *Set, name string, opts ...Option) *Po
 	}
 	return p
 }
+
+// Around: an onion. The first wrapper added is the outermost layer.
+func Around[M ~func(F) F, F any](in *Set, name string, opts ...Option) *Point[M] {
+	p := declare[M](in, name, "around", opts)
+	p.fold = func(all Named[M]) (M, error) {
+		var layers []M
+		for _, wrap := range all {
+			layers = append(layers, wrap)
+		}
+		return func(next F) F {
+			for _, wrap := range slices.Backward(layers) {
+				next = wrap(next)
+			}
+			return next
+		}, nil
+	}
+	return p
+}
