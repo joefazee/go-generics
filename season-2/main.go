@@ -18,7 +18,7 @@ func Sum[T ~int64 | ~float64](xs []T) T {
 }
 
 // Double is twice the price.
-func Double[T ~Cents](price T) T {
+func Double[T ~int64](price T) T {
 	return price * 2
 }
 
