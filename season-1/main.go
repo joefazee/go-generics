@@ -18,6 +18,14 @@ func Keys[K comparable, V any](m map[K]V) []K {
 	return keys
 }
 
+func Map[T, U any](xs []T, f func(T) U) []U {
+	out := make([]U, 0, len(xs))
+	for _, x := range xs {
+		out = append(out, f(x))
+	}
+	return out
+}
+
 func main() {
 	menu := map[string]Dish{
 		"soup":     {Name: "Tomato soup", Price: 6.5},
@@ -28,4 +36,8 @@ func main() {
 	codes := Keys(menu)
 	slices.Sort(codes)
 	fmt.Println(codes)
+
+	dishes := []Dish{menu["soup"], menu["pasta"]}
+	names := Map(dishes, func(d Dish) string { return d.Name })
+	fmt.Printf("%q\n", names)
 }
