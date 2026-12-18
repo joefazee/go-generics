@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"iter"
+	"slices"
 )
 
 type Cents int64
@@ -45,5 +46,11 @@ func main() {
 	for d := range big {
 		fmt.Println(d.Name)
 		break
+	}
+
+	fmt.Println(slices.Collect(big))
+
+	for i, d := range slices.All(menu) {
+		fmt.Println(i, d.Name)
 	}
 }
