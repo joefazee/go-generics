@@ -1,4 +1,34 @@
 package main
 
+import "fmt"
+
+// Cents is money, counted in cents.
+type Cents int64
+
+// Sum adds up every value in xs.
+func Sum[T ~int | ~int8 | ~int16 | ~int32 | ~int64 | ~float32 | ~float64](xs []T) T {
+	var total T
+	for _, x := range xs {
+		total += x
+	}
+	return total
+}
+
+// Largest returns the biggest value in xs.
+func Largest[T ~int | ~int8 | ~int16 | ~int32 | ~int64 | ~float32 | ~float64](xs []T) T {
+	best := xs[0]
+	for _, x := range xs {
+		if x > best {
+			best = x
+		}
+	}
+	return best
+}
+
 func main() {
+	prices := []Cents{1200, 450, 800}
+	fmt.Println(Sum(prices), Largest(prices))
+
+	plates := []int{3, 5, 2}
+	fmt.Println(Sum(plates), Largest(plates))
 }
