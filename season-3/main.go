@@ -18,6 +18,11 @@ func Push[T any](s *Stack[T], v T) {
 	s.items = append(s.items, v)
 }
 
+// StackOf builds a stack from its items.
+func StackOf[T any](items ...T) *Stack[T] {
+	return &Stack[T]{items: items}
+}
+
 func main() {
 	var pass Stack[Order]
 	Push(&pass, Order{Table: 4, Dish: "soup"})
@@ -31,6 +36,7 @@ func main() {
 
 	fmt.Printf("%T\n%T\n", pass, plates)
 
-	specials := Stack{items: []Order{{Table: 2, Dish: "salad"}}}
-	fmt.Println(specials.items)
+	specials := StackOf(Order{Table: 2, Dish: "salad"})
+	tips := StackOf(5, 10, 20)
+	fmt.Printf("%T\n%T\n", specials, tips)
 }
