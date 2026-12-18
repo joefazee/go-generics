@@ -17,6 +17,6 @@ func Ticket[T any](v T) string {
 func main() {
 	pie := Dish{Name: "Fish pie", Price: 1450}
 
-	label := Ticket
+	var label func(Dish) string = Ticket
 	fmt.Println(label(pie))
 }
