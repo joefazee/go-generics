@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"iter"
 	"maps"
 	"slices"
 )
@@ -27,8 +28,18 @@ func (m Menu) Names() []string {
 // Index is another name for a map from names to any V.
 type Index[V any] = map[string]V
 
-func (i Index[V]) Names() []string {
-	return slices.Sorted(maps.Keys(i))
+// Named is a sequence of values with their names.
+type Named[V any] = iter.Seq2[string, V]
+
+// InOrder yields the entries of an Index, sorted by name.
+func InOrder[V any](i Index[V]) Named[V] {
+	return func(yield func(string, V) bool) {
+		for _, name := range slices.Sorted(maps.Keys(i)) {
+			if !yield(name, i[name]) {
+				return
+			}
+		}
+	}
 }
 
 func main() {
@@ -44,4 +55,8 @@ func main() {
 	stock := Index[int]{"soup": 12, "pasta": 3}
 	fmt.Printf("%T\n", stock)
 	fmt.Printf("%T\n", Index[Dish]{})
+
+	for name, left := range InOrder(stock) {
+		fmt.Println(name, left)
+	}
 }
