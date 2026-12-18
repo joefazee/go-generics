@@ -14,6 +14,7 @@ type Info struct {
 // Point is a name and a callback type. F says which callbacks fit.
 type Point[F any] struct {
 	info Info
+	in   *Set
 }
 
 // Info describes the point.
@@ -21,19 +22,30 @@ func (p *Point[F]) Info() Info {
 	return p.info
 }
 
+// Add plugs fn into the point. The compiler checks that fn is an F.
+func (p *Point[F]) Add(who string, fn F) {
+	p.in.added[p] = append(p.in.added[p], entry{who, fn})
+}
+
 // Declared is a point with its type erased.
 type Declared interface {
 	Info() Info
 }
 
-// Set is every point we declare.
+// Set is every point we declare, and everything plugged into them.
 type Set struct {
 	points []Declared
+	added  map[Declared][]entry
+}
+
+type entry struct {
+	who string
+	fn  any // always the F of its point: Add is the only writer
 }
 
 // NewSet makes an empty set.
 func NewSet() *Set {
-	return &Set{}
+	return &Set{added: map[Declared][]entry{}}
 }
 
 // All yields every declared point, in the order they were declared.
@@ -51,7 +63,7 @@ func Doc(text string) Option {
 
 // declare is the one constructor behind every kind of point.
 func declare[F any](in *Set, name, kind string, opts []Option) *Point[F] {
-	p := &Point[F]{info: Info{Name: name, Kind: kind}}
+	p := &Point[F]{info: Info{Name: name, Kind: kind}, in: in}
 	for _, opt := range opts {
 		opt(&p.info)
 	}
