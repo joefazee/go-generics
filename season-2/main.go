@@ -3,7 +3,7 @@ package main
 import "fmt"
 
 // Sum adds up every value in xs.
-func Sum[T int | float64 | string](xs []T) T {
+func Sum[T int | float64 | string | bool](xs []T) T {
 	var total T
 	for _, x := range xs {
 		total += x
