@@ -5,10 +5,13 @@ import "fmt"
 // Cents is money, counted in cents.
 type Cents int64
 
-// Sum adds up every value in xs.
-func Sum[T interface {
+// Number is any type built on an integer or a float.
+type Number interface {
 	~int | ~int8 | ~int16 | ~int32 | ~int64 | ~float32 | ~float64
-}](xs []T) T {
+}
+
+// Sum adds up every value in xs.
+func Sum[T Number](xs []T) T {
 	var total T
 	for _, x := range xs {
 		total += x
@@ -17,7 +20,7 @@ func Sum[T interface {
 }
 
 // Largest returns the biggest value in xs.
-func Largest[T ~int | ~int8 | ~int16 | ~int32 | ~int64 | ~float32 | ~float64](xs []T) T {
+func Largest[T Number](xs []T) T {
 	best := xs[0]
 	for _, x := range xs {
 		if x > best {
