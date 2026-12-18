@@ -3,6 +3,7 @@ package point
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"iter"
 	"slices"
@@ -134,5 +135,16 @@ func Slot[F any](in *Set, name string, fallback F, opts ...Option) *Point[F] {
 // Observe: everyone hears the event, even when one of them fails.
 func Observe[F ~func(context.Context, E) error, E any](in *Set, name string, opts ...Option) *Point[F] {
 	p := declare[F](in, name, "observe", opts)
+	p.fold = func(all Named[F]) (F, error) {
+		return func(ctx context.Context, event E) error {
+			var errs []error
+			for who, hear := range all {
+				if err := hear(ctx, event); err != nil {
+					errs = append(errs, fmt.Errorf("%s: %w", who, err))
+				}
+			}
+			return errors.Join(errs...)
+		}, nil
+	}
 	return p
 }
