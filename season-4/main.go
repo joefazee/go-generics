@@ -27,14 +27,25 @@ type Declared interface {
 	declared()
 }
 
+// Set is every point the restaurant declares.
+type Set struct {
+	points []Declared
+}
+
+// Declare adds a point for callbacks of type F.
+func Declare[F any](s *Set, name string) *Point[F] {
+	p := &Point[F]{name: name}
+	s.points = append(s.points, p)
+	return p
+}
+
 func main() {
-	placed := &Point[OrderPlaced]{name: "order.placed"}
-	seated := &Point[TableSeated]{name: "table.seated"}
+	set := new(Set)
+	placed := Declare[OrderPlaced](set, "order.placed")
+	Declare[TableSeated](set, "table.seated")
 
-	fmt.Printf("%T\n%T\n", placed, seated)
-
-	all := []Declared{placed, seated}
-	for _, p := range all {
+	fmt.Printf("%T\n", placed)
+	for _, p := range set.points {
 		fmt.Println(p.Name())
 	}
 }
