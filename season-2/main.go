@@ -35,7 +35,7 @@ type Loader interface {
 // LoadAll loads one value of type T from every row, through a *T.
 func LoadAll[T any, PT interface {
 	*T
-	Load(row []byte) error
+	Loader
 }](rows [][]byte) ([]T, error) {
 	var out []T
 	for _, row := range rows {
