@@ -18,7 +18,7 @@ func (m Menu) Has(code string) bool {
 }
 
 // Merge returns a new map with everything in a, then everything in b.
-func Merge[M ~map[K]V, K any, V any](a, b M) M {
+func Merge[M ~map[K]V, K comparable, V any](a, b M) M {
 	out := make(M, len(a)+len(b))
 	for k, v := range a {
 		out[k] = v
