@@ -1,0 +1,3 @@
+# the binary that `go build` writes (every season's module is named kitchen)
+/season-*/kitchen
+.DS_Store
